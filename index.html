@@ -1,0 +1,2114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BASE DE TREINO — Apresentação Interativa</title>
+  <meta name="description" content="Apresentação cinematográfica interativa do Base de Treino: plataforma de musculação em duas pontas para personal trainers e alunos." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ========================================================================
+       BASE DE TREINO — APRESENTAÇÃO CINEMATOGRÁFICA INTERATIVA
+       Identidade "Ferro e Anilha" + Arquitetura HUD / Atos / Transições
+       ======================================================================== */
+    :root {
+      --bg-void: #07080b;
+      --bg-deep: #0c0c0e;
+      --bg-surface: rgba(25, 25, 29, 0.78);
+      --bg-surface-strong: rgba(25, 25, 29, 0.94);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-bright: rgba(255, 255, 255, 0.20);
+      --ink-primary: #f2f2f5;
+      --ink-secondary: #a1a4b2;
+      --ink-muted: #6c7080;
+
+      /* Paleta oficial do Base de Treino */
+      --bt-blue: #2e6def;
+      --bt-mint: #34d399;
+      --bt-purple: #8654f2;
+      --bt-brasa: #f97316;
+      --bt-red: #da3535;
+      --bt-pink: #d5307c;
+      --bt-emerald: #06855f;
+      --bt-warn: #fbbf24;
+      --bt-danger: #f87171;
+
+      /* Cores dinâmicas do Ato/Slide atual */
+      --act-accent: #2e6def;
+      --act-accent-2: #34d399;
+      --act-glow: rgba(46, 109, 239, 0.24);
+
+      /* Variáveis usadas pelo SVG real do Ferrinho */
+      --accent: var(--act-accent);
+      --accent2: var(--act-accent-2);
+      --danger: #f87171;
+
+      --font-display: 'Oswald', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Instrument Serif', Georgia, serif;
+      --font-body: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Cascadia Code', Consolas, monospace;
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+
+      --pad-top: clamp(56px, 6.6vh, 72px);
+      --pad-bottom: clamp(54px, 6.2vh, 66px);
+      --pad-x: clamp(20px, 4.2vw, 68px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      width: 100%; height: 100%;
+      overflow: hidden;
+      background: var(--bg-void);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    ::selection { background: var(--act-accent); color: #fff; }
+
+    /* ========================================================================
+       ATMOSFERA: FILM GRAIN & CURSOR AURA
+       ======================================================================== */
+    .film-grain {
+      position: fixed; inset: 0; z-index: 900; pointer-events: none; opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+
+    .cursor-aura {
+      position: fixed; width: 520px; height: 520px; border-radius: 50%;
+      pointer-events: none; z-index: 15; transform: translate(-50%, -50%);
+      background: radial-gradient(circle, var(--act-glow) 0%, transparent 66%);
+      opacity: 0.55; transition: opacity 0.4s ease, background 0.8s ease;
+      will-change: left, top;
+    }
+    body.theme-light .cursor-aura { opacity: 0.12; }
+
+    /* ========================================================================
+       HUD TOPO, PROGRESSO E RODAPÉ
+       ======================================================================== */
+    .hud-progress-track {
+      position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 600;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    body.theme-light .hud-progress-track { background: rgba(17, 24, 39, 0.08); }
+    .hud-progress-bar {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--act-accent), var(--act-accent-2));
+      box-shadow: 0 0 12px var(--act-accent);
+      transition: width 0.55s var(--ease-out-expo), background 0.6s ease;
+    }
+
+    .hud-top {
+      position: fixed; top: 0; left: 0; right: 0; height: 52px; z-index: 500;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 var(--pad-x);
+      background: linear-gradient(180deg, rgba(7, 8, 11, 0.88) 0%, rgba(7, 8, 11, 0) 100%);
+      transition: color 0.45s ease, background 0.45s ease;
+    }
+    body.theme-light .hud-top {
+      background: linear-gradient(180deg, rgba(242, 244, 248, 0.94) 0%, rgba(242, 244, 248, 0) 100%);
+      color: #111827;
+    }
+
+    .hud-brand {
+      display: flex; align-items: center; gap: 11px;
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.14em;
+      text-transform: uppercase; color: var(--ink-secondary);
+    }
+    body.theme-light .hud-brand { color: #374151; }
+
+    .hud-pulse {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--act-accent-2); box-shadow: 0 0 12px var(--act-accent-2);
+      animation: pulseDot 2.4s ease-in-out infinite;
+    }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.45); opacity: 0.55; } }
+
+    .hud-act-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 4px 11px; border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--ink-primary); font-family: var(--font-mono);
+      font-size: 10.5px; letter-spacing: 0.11em; text-transform: uppercase;
+    }
+    .hud-act-pill .act-code { color: var(--act-accent-2); font-weight: 700; }
+    body.theme-light .hud-act-pill {
+      border-color: rgba(17, 24, 39, 0.14); background: rgba(17, 24, 39, 0.05); color: #111827;
+    }
+    body.theme-light .hud-act-pill .act-code { color: #1d5fd6; }
+
+    .hud-controls { display: flex; align-items: center; gap: 7px; }
+    .hud-btn {
+      height: 29px; padding: 0 10px; border-radius: 6px;
+      border: 1px solid var(--border-subtle); background: rgba(255, 255, 255, 0.04);
+      color: var(--ink-secondary); font-family: var(--font-mono); font-size: 10.5px;
+      letter-spacing: 0.07em; display: inline-flex; align-items: center; gap: 6px;
+      cursor: pointer; transition: all 0.22s ease;
+    }
+    .hud-btn:hover, .hud-btn.is-on {
+      border-color: var(--act-accent); color: var(--ink-primary);
+      background: rgba(46, 109, 239, 0.14);
+    }
+    .hud-btn kbd {
+      font-family: var(--font-mono); font-size: 9.5px; padding: 1px 4px;
+      border-radius: 3px; background: rgba(255, 255, 255, 0.09); color: var(--ink-primary);
+    }
+    body.theme-light .hud-btn {
+      border-color: rgba(17, 24, 39, 0.14); background: rgba(255, 255, 255, 0.72); color: #374151;
+    }
+    body.theme-light .hud-btn:hover, body.theme-light .hud-btn.is-on {
+      border-color: #1d5fd6; color: #111827; background: rgba(29, 95, 214, 0.12);
+    }
+    body.theme-light .hud-btn kbd { background: rgba(17, 24, 39, 0.09); color: #111827; }
+
+    .hud-bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 50px; z-index: 500;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 var(--pad-x);
+      background: linear-gradient(0deg, rgba(7, 8, 11, 0.90) 0%, rgba(7, 8, 11, 0) 100%);
+      transition: color 0.45s ease, background 0.45s ease;
+    }
+    body.theme-light .hud-bottom {
+      background: linear-gradient(0deg, rgba(242, 244, 248, 0.95) 0%, rgba(242, 244, 248, 0) 100%);
+      color: #111827;
+    }
+
+    .hud-meta-left {
+      display: flex; align-items: center; gap: 14px;
+      font-family: var(--font-mono); font-size: 11px; color: var(--ink-secondary);
+    }
+    .hud-counter { color: var(--ink-primary); font-weight: 700; font-variant-numeric: tabular-nums; }
+    body.theme-light .hud-meta-left { color: #4b5563; }
+    body.theme-light .hud-counter { color: #111827; }
+
+    .hud-dots { display: flex; align-items: center; gap: 5px; }
+    .hud-dot {
+      width: 14px; height: 4px; border-radius: 99px; border: 0;
+      background: rgba(255, 255, 255, 0.16); cursor: pointer;
+      transition: all 0.3s var(--ease-out-expo);
+    }
+    .hud-dot:hover { background: rgba(255, 255, 255, 0.45); }
+    .hud-dot.active { width: 30px; background: var(--act-accent-2); box-shadow: 0 0 10px var(--act-accent-2); }
+    body.theme-light .hud-dot { background: rgba(17, 24, 39, 0.16); }
+    body.theme-light .hud-dot.active { background: #1d5fd6; box-shadow: none; }
+
+    .hud-nav-btns { display: flex; align-items: center; gap: 6px; }
+    .nav-btn {
+      width: 34px; height: 30px; border-radius: 6px;
+      border: 1px solid var(--border-subtle); background: rgba(255, 255, 255, 0.05);
+      color: var(--ink-primary); font-size: 14px; cursor: pointer;
+      display: grid; place-items: center; transition: all 0.2s ease;
+    }
+    .nav-btn:hover:not(:disabled) { border-color: var(--act-accent); background: rgba(46, 109, 239, 0.2); }
+    .nav-btn:disabled { opacity: 0.28; cursor: not-allowed; }
+    body.theme-light .nav-btn {
+      border-color: rgba(17, 24, 39, 0.16); background: rgba(255, 255, 255, 0.8); color: #111827;
+    }
+
+    /* ========================================================================
+       VINHETA DE ATO (ACT BANNER) & TOOLTIP
+       ======================================================================== */
+    .act-banner {
+      position: fixed; inset: 0; z-index: 700; pointer-events: none;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      background: rgba(7, 8, 11, 0.86); backdrop-filter: blur(10px);
+      opacity: 0; transform: scale(1.04);
+      transition: opacity 0.38s var(--ease-out-expo), transform 0.45s var(--ease-out-expo);
+    }
+    .act-banner.show { opacity: 1; transform: scale(1); }
+    .act-banner-kicker {
+      font-family: var(--font-mono); font-size: 12px; letter-spacing: 0.26em;
+      text-transform: uppercase; color: var(--act-accent-2); margin-bottom: 10px;
+    }
+    .act-banner-title {
+      font-family: var(--font-display); font-size: clamp(32px, 5vw, 62px);
+      text-transform: uppercase; letter-spacing: 0.04em; color: #fff; text-align: center;
+    }
+
+    .viz-tooltip {
+      position: fixed; z-index: 850; pointer-events: none; opacity: 0;
+      padding: 8px 12px; border-radius: 8px;
+      background: rgba(12, 14, 20, 0.96); border: 1px solid var(--border-bright);
+      color: #f2f2f5; font-size: 12px; line-height: 1.45;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      transition: opacity 0.15s ease; max-width: 240px;
+    }
+    .viz-tooltip.show { opacity: 1; }
+    .viz-tooltip strong { color: var(--act-accent-2); font-family: var(--font-mono); }
+
+    /* ========================================================================
+       DECK & SLIDES + TRANSIÇÕES (DEPTH / SHUTTER / RISE)
+       ======================================================================== */
+    .deck { position: relative; width: 100%; height: 100%; perspective: 1400px; }
+
+    .slide {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      padding: var(--pad-top) var(--pad-x) var(--pad-bottom);
+      display: flex; flex-direction: column;
+      background: var(--bg-deep);
+      opacity: 0; pointer-events: none; visibility: hidden;
+      transition: opacity 0.65s var(--ease-out-expo), transform 0.72s var(--ease-out-expo), clip-path 0.7s var(--ease-out-expo);
+      overflow: hidden;
+    }
+    .slide[data-transition="depth"] { transform: scale(0.95) translateY(14px); }
+    .slide[data-transition="shutter"] { clip-path: inset(0 0 100% 0); transform: translateY(8px); }
+    .slide[data-transition="rise"] { transform: translateY(36px); }
+
+    .slide.active {
+      opacity: 1; pointer-events: auto; visibility: visible;
+      transform: scale(1) translateY(0); clip-path: inset(0 0 0 0);
+      z-index: 20;
+    }
+    .slide.leaving { opacity: 0; transform: scale(1.03); z-index: 10; }
+
+    .slide-grid-bg {
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(ellipse 80% 60% at 80% 10%, var(--act-glow), transparent 65%),
+        linear-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.032) 1px, transparent 1px);
+      background-size: 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    .slide-light {
+      background: linear-gradient(160deg, #f5f7fb 0%, #e9eef7 100%);
+      color: #111827;
+    }
+    .slide-light .eyebrow { color: #1d5fd6; }
+    .slide-light .slide-title { color: #0f172a; }
+    .slide-light .slide-subtitle { color: #475569; }
+    .slide-light .panel {
+      background: rgba(255, 255, 255, 0.92); border-color: #cbd5e1; color: #111827;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.07);
+    }
+
+    .slide-bg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+    .slide-scrim { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+
+    .slide-inner {
+      position: relative; z-index: 2;
+      width: 100%; max-width: 1320px; height: 100%;
+      margin: 0 auto; display: flex; flex-direction: column; gap: clamp(12px, 1.8vh, 20px);
+      min-height: 0;
+    }
+
+    /* Coreografia Stagger */
+    [data-stagger] {
+      opacity: 0; transform: translateY(18px);
+      transition: opacity 0.65s var(--ease-out-expo), transform 0.72s var(--ease-out-expo);
+    }
+    .slide.active [data-stagger] { opacity: 1; transform: translateY(0); }
+    .slide.active [data-stagger="1"] { transition-delay: 0.08s; }
+    .slide.active [data-stagger="2"] { transition-delay: 0.20s; }
+    .slide.active [data-stagger="3"] { transition-delay: 0.32s; }
+    .slide.active [data-stagger="4"] { transition-delay: 0.44s; }
+
+    /* ========================================================================
+       TIPOGRAFIA E CABEÇALHOS
+       ======================================================================== */
+    .slide-header {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 20px;
+      flex-shrink: 0;
+    }
+    .slide-header-copy { max-width: 860px; }
+
+    .eyebrow {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      letter-spacing: 0.16em; text-transform: uppercase;
+      color: var(--act-accent-2); margin-bottom: 6px;
+    }
+    .slide-title {
+      font-family: var(--font-display); font-weight: 700; text-transform: uppercase;
+      font-size: clamp(24px, 3.2vw, 44px); line-height: 1.06; letter-spacing: 0.015em;
+      color: var(--ink-primary);
+    }
+    .slide-title em, .serif-accent {
+      font-family: var(--font-serif); font-style: italic; font-weight: 400;
+      text-transform: none; color: var(--act-accent-2); letter-spacing: 0;
+    }
+    .slide-subtitle {
+      margin-top: 7px; font-size: clamp(13px, 1.25vw, 15.5px);
+      line-height: 1.5; color: var(--ink-secondary); max-width: 760px;
+    }
+
+    .header-kpi {
+      text-align: right; flex-shrink: 0;
+      padding: 10px 16px; border-radius: 10px;
+      border: 1px solid var(--border-subtle); background: rgba(255, 255, 255, 0.03);
+    }
+    .header-kpi-val {
+      font-family: var(--font-display); font-size: clamp(26px, 3vw, 40px);
+      font-weight: 700; line-height: 1; color: var(--act-accent-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .header-kpi-lbl {
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em;
+      text-transform: uppercase; color: var(--ink-muted); margin-top: 4px;
+    }
+
+    /* ========================================================================
+       COMPONENTES REUTILIZÁVEIS (PAINÉIS, CARDS, BOTÕES, CHIPS)
+       ======================================================================== */
+    .panel {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: 12px; padding: clamp(14px, 1.8vw, 22px);
+      backdrop-filter: blur(12px); min-height: 0;
+    }
+    .panel-header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      margin-bottom: 12px; flex-wrap: wrap;
+    }
+    .panel-title {
+      font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--ink-secondary);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; flex: 1; min-height: 0; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; flex: 1; min-height: 0; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .split-60-40 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; flex: 1; min-height: 0; }
+    .split-40-60 { display: grid; grid-template-columns: 1fr 1.35fr; gap: 16px; flex: 1; min-height: 0; }
+
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 3px 9px; border-radius: 5px; font-family: var(--font-mono);
+      font-size: 10.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      background: rgba(46, 109, 239, 0.16); color: #93c5fd; border: 1px solid rgba(46, 109, 239, 0.35);
+    }
+    .badge.mint { background: rgba(52, 211, 153, 0.14); color: #34d399; border-color: rgba(52, 211, 153, 0.35); }
+    .badge.warn { background: rgba(251, 191, 36, 0.14); color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); }
+    .badge.danger { background: rgba(248, 113, 113, 0.14); color: #f87171; border-color: rgba(248, 113, 113, 0.35); }
+    .badge.purple { background: rgba(134, 84, 242, 0.16); color: #c4a3ff; border-color: rgba(134, 84, 242, 0.38); }
+
+    .cta-ignite {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 13px 24px; border-radius: 8px; border: 0; cursor: pointer;
+      background: linear-gradient(135deg, var(--act-accent), #1d4ed8);
+      color: #fff; font-family: var(--font-display); font-size: 16px;
+      letter-spacing: 0.08em; text-transform: uppercase; font-weight: 600;
+      box-shadow: 0 10px 30px var(--act-glow);
+      transition: transform 0.22s var(--ease-out-expo), box-shadow 0.25s ease;
+    }
+    .cta-ignite:hover { transform: translateY(-2px); box-shadow: 0 14px 36px var(--act-glow); }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 11px 18px; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--border-bright); background: rgba(255, 255, 255, 0.04);
+      color: var(--ink-primary); font-family: var(--font-mono); font-size: 11.5px;
+      letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover { border-color: var(--act-accent-2); color: var(--act-accent-2); background: rgba(52, 211, 153, 0.08); }
+
+    .toggle-group { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    .toggle-btn {
+      padding: 6px 12px; border-radius: 6px; cursor: pointer;
+      border: 1px solid var(--border-subtle); background: rgba(255, 255, 255, 0.04);
+      color: var(--ink-secondary); font-family: var(--font-mono); font-size: 11px;
+      transition: all 0.2s ease;
+    }
+    .toggle-btn:hover { color: var(--ink-primary); border-color: var(--border-bright); }
+    .toggle-btn.active {
+      background: var(--act-accent); border-color: var(--act-accent);
+      color: #fff; font-weight: 600;
+    }
+
+    .insight-card {
+      padding: 13px 15px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025); border: 1px solid var(--border-subtle);
+      border-left: 3px solid var(--act-accent);
+    }
+    .insight-card.mint { border-left-color: var(--bt-mint); }
+    .insight-card.warn { border-left-color: var(--bt-warn); }
+    .insight-card.purple { border-left-color: var(--bt-purple); }
+    .insight-stat {
+      font-family: var(--font-mono); font-size: 11px; font-weight: 700;
+      color: var(--act-accent-2); text-transform: uppercase; letter-spacing: 0.08em;
+    }
+    .insight-title { font-weight: 600; font-size: 14.5px; margin: 4px 0; color: var(--ink-primary); }
+    .insight-text { font-size: 12.8px; line-height: 1.48; color: var(--ink-secondary); }
+
+    /* Animação oficial do Ferrinho acenando */
+    @keyframes mascoteAceno { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-18deg); } 75% { transform: rotate(14deg); } }
+    .mascote-acenando .mascote-mao { transform-origin: 56px 22px; animation: mascoteAceno 1.3s ease-in-out infinite; }
+    @keyframes mascotePulo { 0%, 100% { transform: translateY(0); } 45% { transform: translateY(-7px); } }
+    .mascote-comemorando { animation: mascotePulo 0.7s var(--ease-out-expo) infinite; }
+
+    /* ========================================================================
+       SLIDE 01 · CAPA
+       ======================================================================== */
+    .s01-layout { justify-content: center; gap: 18px; max-width: 980px; margin-left: 0; }
+    .s01-kicker {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-family: var(--font-mono); font-size: 11.5px; letter-spacing: 0.16em;
+      text-transform: uppercase; color: var(--act-accent-2);
+    }
+    .s01-title {
+      font-family: var(--font-display); font-size: clamp(46px, 7.6vw, 102px);
+      line-height: 0.96; text-transform: uppercase; letter-spacing: 0.01em;
+    }
+    .s01-lead {
+      font-size: clamp(15px, 1.65vw, 20px); line-height: 1.55;
+      color: var(--ink-secondary); max-width: 680px;
+    }
+    .s01-lead strong { color: var(--ink-primary); }
+    .s01-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+    .s01-ferrinho-chip {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 10px 16px; border-radius: 12px;
+      border: 1px solid var(--border-subtle); background: rgba(18, 22, 32, 0.78);
+      backdrop-filter: blur(8px);
+    }
+    .s01-ferrinho-chip p { font-size: 12.5px; color: var(--ink-secondary); line-height: 1.4; }
+    .s01-ferrinho-chip strong { color: var(--ink-primary); display: block; font-size: 13px; }
+
+    /* ========================================================================
+       SLIDE 02 · PROBLEMA VS ECOSSISTEMA
+       ======================================================================== */
+    .compare-col { display: flex; flex-direction: column; gap: 12px; }
+    .compare-list { list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+    .compare-list li {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 10px 12px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.028); font-size: 13.5px; line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+    .compare-list li strong { color: var(--ink-primary); }
+    .compare-icon { font-family: var(--font-mono); font-weight: 700; flex-shrink: 0; }
+
+    /* ========================================================================
+       SLIDE 03 · PERSONAL (PARSER INTERATIVO)
+       ======================================================================== */
+    .raw-ficha {
+      font-family: var(--font-mono); font-size: 12px; line-height: 1.65;
+      padding: 12px 14px; border-radius: 8px;
+      background: #0a0c12; border: 1px solid var(--border-subtle);
+      color: #cbd5e1; white-space: pre-wrap; flex: 1;
+    }
+    .parsed-list { display: flex; flex-direction: column; gap: 8px; }
+    .parsed-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; border-radius: 8px;
+      background: rgba(255, 255, 255, 0.035); border: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+    .parsed-row.warn-row { border-color: rgba(251, 191, 36, 0.45); background: rgba(251, 191, 36, 0.07); }
+    .parsed-meta { font-family: var(--font-mono); font-size: 11.5px; color: var(--act-accent-2); }
+
+    /* ========================================================================
+       SLIDE 04 · SIMULADOR DE TREINO DO ALUNO
+       ======================================================================== */
+    .phone-frame {
+      background: #0c0c0e; border: 1px solid #323238; border-radius: 16px;
+      padding: 16px; display: flex; flex-direction: column; gap: 11px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+    .set-row {
+      display: grid; grid-template-columns: 44px 1fr 1fr 72px; align-items: center; gap: 8px;
+      padding: 9px 10px; border-radius: 9px;
+      background: #19191d; border: 1px solid #2b2b33; transition: all 0.25s ease;
+    }
+    .set-row.done { background: #122920; border-color: #34d399; }
+    .set-input {
+      width: 100%; padding: 6px 8px; border-radius: 6px;
+      border: 1px solid #323238; background: #0c0c0e; color: #f2f2f5;
+      font-family: var(--font-mono); font-size: 13px; text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .set-check-btn {
+      height: 34px; border-radius: 7px; border: 1px solid #323238;
+      background: #242429; color: #f2f2f5; font-family: var(--font-mono);
+      font-size: 11px; font-weight: 700; cursor: pointer; transition: all 0.2s ease;
+    }
+    .set-row.done .set-check-btn { background: #34d399; border-color: #34d399; color: #052e1c; }
+
+    .rest-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 14px; border-radius: 9px;
+      background: rgba(46, 109, 239, 0.14); border: 1px solid rgba(46, 109, 239, 0.35);
+      font-family: var(--font-mono); font-size: 12.5px;
+    }
+    .pr-banner {
+      display: none; align-items: center; gap: 14px; padding: 12px 14px;
+      border-radius: 10px; background: linear-gradient(135deg, rgba(52, 211, 153, 0.18), rgba(46, 109, 239, 0.18));
+      border: 1px solid #34d399;
+    }
+    .pr-banner.show { display: flex; }
+
+    /* ========================================================================
+       SLIDE 05 · OFFLINE-FIRST
+       ======================================================================== */
+    .flow-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+    .flow-card {
+      position: relative; padding: 18px; border-radius: 12px;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .flow-num {
+      font-family: var(--font-display); font-size: 40px; line-height: 1;
+      color: var(--act-accent-2); opacity: 0.9;
+    }
+    .flow-title { font-family: var(--font-display); font-size: 20px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .flow-desc { font-size: 13.5px; line-height: 1.5; color: var(--ink-secondary); }
+
+    /* ========================================================================
+       SLIDE 06 · GRÁFICO INTERATIVO DE EVOLUÇÃO
+       ======================================================================== */
+    .chart-wrap { position: relative; flex: 1; min-height: 210px; width: 100%; }
+    .chart-wrap svg { width: 100%; height: 100%; overflow: visible; }
+
+    /* ========================================================================
+       SLIDE 07 · MEDALHAS, TURMA & DESAFIOS
+       ======================================================================== */
+    .medals-row { display: flex; justify-content: space-around; align-items: center; gap: 12px; padding: 10px 0; }
+    .medal-item { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+    .medal-label { font-family: var(--font-mono); font-size: 10.5px; color: var(--ink-secondary); text-transform: uppercase; }
+
+    /* ========================================================================
+       SLIDE 08 · CARDS COMPARTILHÁVEIS (INTERATIVO)
+       ======================================================================== */
+    .card-stage { display: flex; align-items: center; justify-content: center; flex: 1; min-height: 0; }
+    .share-card-preview {
+      width: 260px; height: 325px; border-radius: 6px; padding: 18px;
+      background: linear-gradient(155deg, #161d2e 0%, #0a1120 100%);
+      border: 1px solid rgba(92, 184, 255, 0.35);
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: all 0.35s var(--ease-out-expo); position: relative; overflow: hidden;
+    }
+    .share-card-preview.is-story { width: 210px; height: 356px; }
+    .share-card-preview.style-poster {
+      background: linear-gradient(160deg, #2e6def 0%, #0c1733 70%, #090b11 100%);
+    }
+    .share-card-preview.style-ficha {
+      background: #121318; border-color: #34d399;
+    }
+    .sc-big-num {
+      font-family: var(--font-display); font-size: 54px; line-height: 0.95;
+      color: #fff; font-variant-numeric: tabular-nums;
+    }
+    .sc-sign {
+      font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.14em;
+      color: #34d399; text-transform: uppercase;
+    }
+
+    /* ========================================================================
+       SLIDE 09 · 7 TEMAS + CLARO (SLIDE CLARO)
+       ======================================================================== */
+    .theme-swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+    .swatch-btn {
+      padding: 10px 10px; border-radius: 9px; cursor: pointer;
+      border: 2px solid transparent; background: #fff; color: #111827;
+      display: flex; align-items: center; gap: 9px; text-align: left;
+      font-family: var(--font-mono); font-size: 11px; font-weight: 600;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06); transition: all 0.2s ease;
+    }
+    .swatch-btn.active { border-color: #1d5fd6; transform: translateY(-2px); box-shadow: 0 8px 18px rgba(29, 95, 214, 0.18); }
+    .swatch-dot { width: 18px; height: 18px; border-radius: 50%; flex-shrink: 0; border: 2px solid rgba(0, 0, 0, 0.12); }
+
+    .mini-app-demo {
+      border-radius: 14px; padding: 18px; border: 1px solid var(--demo-border, #323238);
+      background: var(--demo-bg, #0c0c0e); color: var(--demo-text, #f2f2f5);
+      display: flex; flex-direction: column; gap: 12px; transition: all 0.35s ease;
+      --accent: var(--demo-accent, #2e6def);
+      --accent2: var(--demo-accent2, #34d399);
+    }
+    .mini-app-card {
+      padding: 12px 14px; border-radius: 10px;
+      background: var(--demo-surface, #19191d); border: 1px solid var(--demo-border, #323238);
+    }
+
+    /* ========================================================================
+       SLIDE 10 · FERRINHO & FERRINHO IA
+       ======================================================================== */
+    .mood-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .mood-btn {
+      padding: 9px 10px; border-radius: 8px; cursor: pointer;
+      border: 1px solid var(--border-subtle); background: rgba(255, 255, 255, 0.03);
+      color: var(--ink-secondary); font-family: var(--font-mono); font-size: 11px;
+      text-transform: uppercase; transition: all 0.2s ease;
+    }
+    .mood-btn.active { border-color: var(--act-accent-2); background: rgba(52, 211, 153, 0.14); color: #fff; font-weight: 600; }
+
+    /* ========================================================================
+       SLIDE 11 · ENGENHARIA & RIGOR
+       ======================================================================== */
+    .kpi-tile {
+      padding: 16px; border-radius: 11px;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .kpi-big {
+      font-family: var(--font-display); font-size: clamp(32px, 3.6vw, 48px);
+      line-height: 1; color: var(--act-accent-2); font-variant-numeric: tabular-nums;
+    }
+    .kpi-sub { font-family: var(--font-mono); font-size: 11px; color: var(--ink-primary); margin-top: 6px; text-transform: uppercase; }
+    .kpi-note { font-size: 12px; color: var(--ink-secondary); margin-top: 4px; line-height: 1.4; }
+
+    /* ========================================================================
+       SLIDE 12 · PLANOS BARRA / ANILHA / ANILHÃO
+       ======================================================================== */
+    .plan-card {
+      padding: 16px; border-radius: 12px;
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .plan-card.featured { border-color: var(--bt-mint); background: linear-gradient(180deg, rgba(52, 211, 153, 0.08), rgba(25, 25, 29, 0.88)); }
+    .plan-price { font-family: var(--font-display); font-size: 30px; line-height: 1; color: #fff; }
+    .plan-price span { font-family: var(--font-mono); font-size: 11px; color: var(--ink-secondary); font-weight: 400; }
+    .plan-ul { list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; color: var(--ink-secondary); }
+    .plan-ul li::before { content: '▸ '; color: var(--act-accent-2); font-weight: 700; }
+
+    /* ========================================================================
+       SLIDE 13 · EPÍLOGO
+       ======================================================================== */
+    .epilogue-center {
+      align-items: center; justify-content: center; text-align: center; gap: 18px;
+    }
+
+    /* ========================================================================
+       MODAL MAPA DE SLIDES (G) & GAVETA DE NOTAS (N)
+       ======================================================================== */
+    .overview-modal {
+      position: fixed; inset: 0; z-index: 800;
+      background: rgba(7, 8, 11, 0.94); backdrop-filter: blur(14px);
+      padding: 36px var(--pad-x); display: flex; flex-direction: column; gap: 20px;
+      opacity: 0; pointer-events: none; transition: opacity 0.28s ease;
+      overflow-y: auto;
+    }
+    .overview-modal.open { opacity: 1; pointer-events: auto; }
+    .overview-head { display: flex; align-items: center; justify-content: space-between; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+    .overview-card {
+      text-align: left; padding: 14px; border-radius: 10px; cursor: pointer;
+      border: 1px solid var(--border-subtle); background: rgba(25, 25, 29, 0.85);
+      color: var(--ink-primary); transition: all 0.2s ease;
+    }
+    .overview-card:hover, .overview-card.current { border-color: var(--act-accent-2); transform: translateY(-2px); }
+    .ov-num { font-family: var(--font-mono); font-size: 11px; color: var(--act-accent-2); }
+    .ov-title { font-family: var(--font-display); font-size: 17px; text-transform: uppercase; margin: 4px 0; }
+    .ov-act { font-family: var(--font-mono); font-size: 10px; color: var(--ink-muted); }
+
+    .notes-drawer {
+      position: fixed; top: 56px; right: 16px; bottom: 56px; width: min(370px, calc(100vw - 32px));
+      z-index: 750; border-radius: 12px; padding: 18px;
+      background: rgba(14, 16, 23, 0.96); border: 1px solid var(--border-bright);
+      backdrop-filter: blur(14px); box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      display: flex; flex-direction: column; gap: 12px;
+      transform: translateX(115%); transition: transform 0.35s var(--ease-out-expo);
+      overflow-y: auto;
+    }
+    .notes-drawer.open { transform: translateX(0); }
+    .notes-body { font-size: 13.5px; line-height: 1.6; color: #d6dae6; }
+    .notes-tag {
+      display: inline-block; font-family: var(--font-mono); font-size: 10px;
+      text-transform: uppercase; letter-spacing: 0.1em; padding: 2px 7px;
+      border-radius: 4px; margin-bottom: 6px;
+    }
+
+    /* ========================================================================
+       RESPONSIVIDADE
+       ======================================================================== */
+    @media (max-width: 980px) {
+      .grid-2, .grid-3, .split-60-40, .split-40-60, .flow-steps { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .theme-swatches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .slide { overflow-y: auto; }
+      .hud-act-pill, .hud-dots, .header-kpi { display: none; }
+      .hud-btn kbd { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div class="cursor-aura" id="cursorAura" aria-hidden="true"></div>
+
+  <div class="hud-progress-track"><div class="hud-progress-bar" id="progressBar"></div></div>
+
+  <!-- TOP HUD -->
+  <header class="hud-top">
+    <div class="hud-brand">
+      <span class="hud-pulse"></span>
+      <span>BASE DE TREINO</span>
+      <span class="hud-act-pill">
+        <span class="act-code" id="hudActCode">ATO I</span>
+        <span id="hudActName">O PROBLEMA E A OPORTUNIDADE</span>
+      </span>
+    </div>
+    <div class="hud-controls">
+      <button class="hud-btn" id="btnSound" title="Trilha ambiente sutil (M)"><span id="soundLabel">SOM: OFF</span> <kbd>M</kbd></button>
+      <button class="hud-btn" id="btnNotes" title="Notas do apresentador (N)"><span>NOTAS</span> <kbd>N</kbd></button>
+      <button class="hud-btn" id="btnGrid" title="Mapa de slides (G)"><span>MAPA</span> <kbd>G</kbd></button>
+      <button class="hud-btn" id="btnFullscreen" title="Tela cheia (F)"><span>TELA CHEIA</span> <kbd>F</kbd></button>
+    </div>
+  </header>
+
+  <!-- ACT BANNER -->
+  <div class="act-banner" id="actBanner" aria-hidden="true">
+    <div class="act-banner-kicker" id="actBannerKicker">ATO II</div>
+    <div class="act-banner-title" id="actBannerTitle">AS DUAS PONTAS</div>
+  </div>
+
+  <!-- TOOLTIP -->
+  <div class="viz-tooltip" id="vizTooltip" role="tooltip"></div>
+
+  <!-- ======================================================================
+       DECK — 13 SLIDES CINEMATOGRÁFICOS
+       ====================================================================== -->
+  <main class="deck" id="deck">
+
+    <!-- SLIDE 01 · CAPA -->
+    <section class="slide active" data-slide="1" data-act="ATO I" data-act-name="O PROBLEMA E A OPORTUNIDADE"
+             data-accent="#2e6def" data-accent2="#34d399" data-glow="rgba(46,109,239,0.26)"
+             data-title="Base de Treino" data-transition="depth">
+      <canvas class="slide-bg-canvas" id="canvasHero"></canvas>
+      <div class="slide-scrim" style="background: radial-gradient(circle at 75% 45%, rgba(46,109,239,0.16) 0%, rgba(7,8,11,0.58) 50%, rgba(7,8,11,0.95) 100%);"></div>
+      <div class="slide-inner s01-layout">
+        <div class="s01-kicker" data-stagger="1">
+          <span>EM PILOTO ATIVO</span><span>·</span><span>PERSONAL ↔ ALUNO</span>
+        </div>
+        <h1 class="s01-title" data-stagger="2">
+          Base de <span class="serif-accent">Treino.</span>
+        </h1>
+        <p class="s01-lead" data-stagger="3">
+          <strong>O treino que o seu personal montou, no seu celular, com a carga certa e a evolução à vista.</strong>
+          Uma plataforma enxuta de musculação em duas pontas — feita para o personal ganhar tempo e retenção, e para o aluno nunca mais treinar no escuro.
+        </p>
+        <div class="s01-actions" data-stagger="4">
+          <button class="cta-ignite" id="btnStart">Começar apresentação →</button>
+          <div class="s01-ferrinho-chip">
+            <div data-ferrinho="acenando" data-size="48"></div>
+            <div>
+              <strong>Bora? Eu sou o Ferrinho.</strong>
+              <p>Use <kbd style="font-family:var(--font-mono);padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.1)">→</kbd> ou clique para avançar · <kbd style="font-family:var(--font-mono);padding:1px 5px;border-radius:4px;background:rgba(255,255,255,.1)">N</kbd> abre as notas.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 02 · O PROBLEMA -->
+    <section class="slide slide-grid-bg" data-slide="2" data-act="ATO I" data-act-name="O PROBLEMA E A OPORTUNIDADE"
+             data-accent="#2e6def" data-accent2="#34d399" data-glow="rgba(46,109,239,0.20)"
+             data-title="A Ficha Perdida" data-transition="depth">
+      <div class="slide-inner">
+        <div class="slide-header" data-stagger="1">
+          <div class="slide-header-copy">
+            <div class="eyebrow">01 · A Fricção Real na Academia</div>
+            <h2 class="slide-title">A maioria dos treinos ainda morre num <em>PDF no WhatsApp</em></h2>
+            <p class="slide-subtitle">Quando o treino fica solto em mensagens, o aluno esquece a carga da semana passada e o personal perde visibilidade de quem esfriou.</p>
+          </div>
+          <div class="header-kpi">
+            <div class="header-kpi-val">2 PONTAS</div>
+            <div class="header-kpi-lbl">Personal + Aluno no mesmo ciclo</div>
+          </div>
+        </div>
+
+        <div class="grid-2" data-stagger="2">
+          <div class="panel compare-col">
+            <div class="panel-header">
+              <span class="panel-title">Como acontece hoje</span>
+              <span class="badge danger">Fricção &amp; Abandono</span>
+            </div>
+            <ul class="compare-list">
+              <li><span class="compare-icon" style="color:var(--bt-danger)">✕</span><span><strong>Ficha enterrada no chat:</strong> o aluno abre PDF pequeno, dá zoom entre séries e não sabe qual peso usou na última semana.</span></li>
+              <li><span class="compare-icon" style="color:var(--bt-danger)">✕</span><span><strong>Personal no escuro:</strong> só descobre que o aluno parou de treinar quando ele pede para cancelar.</span></li>
+              <li><span class="compare-icon" style="color:var(--bt-danger)">✕</span><span><strong>Apps inchados e caros:</strong> lentos sem sinal na academia, cheios de ruído e difíceis de montar ficha rápido.</span></li>
+            </ul>
+          </div>
+
+          <div class="panel compare-col" style="border-color: rgba(52,211,153,0.35);">
+            <div class="panel-header">
+              <span class="panel-title">Com o Base de Treino</span>
+              <span class="badge mint">Ciclo Contínuo</span>
+            </div>
+            <ul class="compare-list">
+              <li><span class="compare-icon" style="color:var(--bt-mint)">✓</span><span><strong>Personal monta em 1 minuto:</strong> cola o texto da ficha que já escreve, define validade e envia convite curto pelo WhatsApp.</span></li>
+              <li><span class="compare-icon" style="color:var(--bt-mint)">✓</span><span><strong>Aluno treina com foco:</strong> última carga visível em cada série, cronômetro de descanso, vídeos dos exercícios e offline real.</span></li>
+              <li><span class="compare-icon" style="color:var(--bt-mint)">✓</span><span><strong>Retenção visível:</strong> evolução de carga, medalhas sem culpa, turma e desafios mantêm o aluno engajado com o personal.</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 03 · PARA O PERSONAL (PARSER INTERATIVO) -->
+    <section class="slide slide-grid-bg" data-slide="3" data-act="ATO II" data-act-name="AS DUAS PONTAS DO PRODUTO"
+             data-accent="#2e6def" data-accent2="#5cb8ff" data-glow="rgba(46,109,239,0.22)"
+             data-title="Portal do Personal" data-transition="shutter">
+      <div class="slide-inner">
+        <div class="slide-header" data-stagger="1">
+          <div class="slide-header-copy">
+            <div class="eyebrow">02 · Para o Personal Trainer</div>
+            <h2 class="slide-title">Cole a ficha em texto. O app <em>estrutura tudo</em>.</h2>
+            <p class="slide-subtitle">Sem preencher 40 caixas de formulário. O personal cola a ficha como já escreve, confere qualquer exercício fora da lista e envia o convite pelo WhatsApp.</p>
+          </div>
+          <div class="header-kpi">
+            <div class="header-kpi-val" data-count-to="96" data-suffix="%">96%</div>
+            <div class="header-kpi-lbl">Vídeos casados no piloto</div>
+          </div>
+        </div>
+
+        <div class="split-40-60" data-stagger="2">
+          <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="panel-header" style="margin-bottom:4px;">
+              <span class="panel-title">1. Ficha colada (texto bruto)</span>
+              <div class="toggle-group" id="fichaPresetGroup">
+                <button class="toggle-btn active" data-preset="a">Treino A</button>
+                <button class="toggle-btn" data-preset="b">Treino B</button>
+              </div>
+            </div>
+            <div class="raw-ficha" id="rawFichaBox"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span class="badge">Link curto de convite</span>
+              <span class="badge mint">Validade do treino</span>
+              <span class="badge purple">Treinos anteriores</span>
+            </div>
+          </div>
+
+          <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="panel-header" style="margin-bottom:4px;">
+              <span class="panel-title">2. Ficha estruturada no celular do aluno</span>
+              <span class="badge mint">Nada é trocado sozinho</span>
+            </div>
+            <div class="parsed-list" id="parsedFichaList"></div>
+            <div class="insight-card" style="margin-top:auto;">
+              <div class="insight-stat">Ganho real para o Personal</div>
+              <div class="insight-text">A lista de alunos se atualiza sozinha, mostra quem falta aceitar o convite, a validade da ficha, evolução de carga e relato de desconforto após o treino.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 04 · PARA O ALUNO (SIMULADOR INTERATIVO) -->
+    <section class="slide slide-grid-bg" data-slide="4" data-act="ATO II" data-act-name="AS DUAS PONTAS DO PRODUTO"
+             data-accent="#2e6def" data-accent2="#34d399" data-glow="rgba(52,211,153,0.22)"
+             data-title="Na Hora do Treino · Simulador" data-transition="rise">
+      <div class="slide-inner">
+        <div class="slide-header" data-stagger="1">
+          <div class="slide-header-copy">
+            <div class="eyebrow">03 · Para o Aluno · Simulador ao Vivo</div>
+            <h2 class="slide-title">Última carga à vista. <em>Um toque</em> por série.</h2>
+            <p class="slide-subtitle">Teste aqui ao vivo: marque as 3 séries abaixo (exemplo ilustrativo), veja o descanso rodar e suba a carga na 3ª série para disparar o recorde do Ferrinho.</p>
+          </div>
+          <div class="header-kpi">
+            <div class="header-kpi-val" id="simVolumeVal">0 kg</div>
+            <div class="header-kpi-lbl">Volume registrado (demo)</div>
+          </div>
+        </div>
+
+        <div class="split-60-40" data-stagger="2">
+          <div class="phone-frame">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:10.5px;color:#34d399;text-transform:uppercase;">Treino A · Exemplo ilustrativo</div>
+                <div style="font-family:var(--font-display);font-size:22px;text-transform:uppercase;">Supino Reto com Barra</div>
+              </div>
+              <span class="badge">Meta · 8–10 reps</span>
+            </div>
+
+            <div style="display:grid;grid-template-columns:44px 1fr 1fr 72px;gap:8px;padding:0 10px;font-family:var(--font-mono);font-size:10px;color:#8c8c95;text-transform:uppercase;">
+              <span>Série</span><span style="text-align:center;">Carga (kg)</span><span style="text-align:center;">Reps</span><span style="text-align:center;">Status</span>
+            </div>
+
+            <div id="simSetsContainer" style="display:flex;flex-direction:column;gap:8px;"></div>
+
+            <div class="rest-bar">
+              <span>⏱ Descanso da ficha: <strong id="restTimerTxt" style="color:#34d399;">01:30</strong></span>
+              <div style="display:flex;gap:6px;">
+                <button class="toggle-btn" id="btnRestToggle">Iniciar</button>
+                <button class="toggle-btn" id="btnSimReset">Resetar</button>
+              </div>
+            </div>
+
+            <div class="pr-banner" id="prBanner">
+              <div data-ferrinho="comemorando" data-size="52"></div>
+              <div>
+                <div style="font-family:var(--font-mono);font-size:11px;color:#34d399;font-weight:700;">RECORDE NO SUPINO! (+2 kg)</div>
+                <div style="font-size:13px;color:#f2f2f5;">"Boa! Subiu a carga com consistência. Bora fechar o treino!" — Ferrinho</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="insight-card mint">
+              <div class="insight-stat">Memória de carga automática</div>
+              <div class="insight-title">Nunca mais "quanto eu peguei semana passada?"</div>
+              <div class="insight-text">Cada série já nasce mostrando o último registro. Em fichas do personal, as repetições da meta ficam visíveis no cabeçalho com marca discreta se fugir do alvo.</div>
+            </div>
+            <div class="insight-card">
+              <div class="insight-stat">Escolha a ordem livremente</div>
+              <div class="insight-title">Aparelho ocupado? Sem problema.</div>
+              <div class="insight-text">Na página <strong>Treinos</strong>, o aluno escolhe qual treino fazer em qualquer ordem, vê quantos dias faltam e acessa vídeos curados direto no exercício.</div>
+            </div>
+            <div class="insight-card purple">
+              <div class="insight-stat">Retorno direto ao Personal</div>
+              <div class="insight-title">Avaliação do treino e aviso de dor</div>
+              <div class="insight-text">Ao finalizar, o aluno com personal registra como se sentiu (e eventual desconforto com consentimento de saúde), alimentando o painel do professor.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 05 · OFFLINE-FIRST -->
+    <section class="slide slide-grid-bg" data-slide="5" data-act="ATO II" data-act-name="AS DUAS PONTAS DO PRODUTO"
+             data-accent="#06855f" data-accent2="#6ee7b7" data-glow="rgba(6,133,95,0.24)"
+             data-title="Funciona Sem Internet" data-transition="depth">
+      <div class="slide-inner">
+        <div class="slide-header" data-stagger="1">
+          <div class="slide-header-copy">
+            <div class="eyebrow">04 · Resiliência no Chão da Academia</div>
+            <h2 class="slide-title">Sem sinal no subsolo? O treino <em>não trava</em>.</h2>
+            <p class="slide-subtitle">Academias frequentemente têm Wi-Fi ruim ou 4G fraco. O Base de Treino foi projetado desde o dia zero para rodar no aparelho e sincronizar quando a conexão volta.</p>
+          </div>
+          <div class="header-kpi">
+            <div class="header-kpi-val">PWA + APK</div>
+            <div class="header-kpi-lbl">Tela inicial · iOS &amp; Android</div>
+          </div>
+        </div>
+
+        <div class="flow-steps" data-stagger="2">
+          <div class="flow-card">
+            <div class="flow-num">01</div>
+            <span class="badge mint" style="align-self:flex-start;">Primeiro acesso</span>
+            <div class="flow-title">Instala na tela inicial</div>
+            <p class="flow-desc">Conta por e-mail ou Google em segundos. O Service Worker guarda a interface e a ficha ativa no próprio celular — sem precisar baixar 150 MB de loja para testar.</p>
+          </div>
+          <div class="flow-card" style="border-color: rgba(110,231,183,0.4);">
+            <div class="flow-num">02</div>
+            <span class="badge warn" style="align-self:flex-start;">Modo avião / Sem 4G</span>
+            <div class="flow-title">Anota tudo sem perder nada</div>
+            <p class="flow-desc">Séries, cargas, descanso, cronômetro e cálculos de evolução rodam 100% locais no aparelho. Zero tela de carregamento girando entre uma série e outra.</p>
+          </div>
+          <div class="flow-card">
+            <div class="flow-num">03</div>
+            <span class="badge" style="align-self:flex-start;">Voltou o sinal</span>
+            <div class="flow-title">Sincroniza automático</div>
+            <p class="flow-desc">Assim que a internet volta, os treinos sobem para a nuvem com histórico completo e aparecem no portal do personal.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;" data-stagger="3">
+          <div style="font-size:13.5px;color:var(--ink-secondary);">
+            <strong style="color:var(--ink-primary);">Caminho pronto para as lojas:</strong> além do PWA, o projeto já conta com empacotamento Android compartilhando a mesma base de código.
+          </div>
+          <span class="badge mint">Mesma base · Zero duplicação</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 06 · MINHA EVOLUÇÃO & RETROSPECTIVA (GRÁFICO INTERATIVO) -->
+    <section class="slide slide-grid-bg" data-slide="6" data-act="ATO III" data-act-name="EVOLUÇÃO, COMUNIDADE E IDENTIDADE"
+             data-accent="#2e6def" data-accent2="#34d399" data-glow="rgba(46,109,239,0.22)"
+             data-title="Minha Evolução & Retrospectiva" data-transition="depth">
+      <div class="slide-inner">
+        <div class="slide-header" data-stagger="1">
+          <div class="slide-header-copy">
+            <div class="eyebrow">05 · Progresso Tangível · Dados Ilustrativos</div>
+            <h2 class="slide-title">Quando o aluno <em>vê</em> que evoluiu, ele continua.</h2>
+            <p class="slide-subtitle">A folha <strong>Minha evolução</strong> reúne gráfico de carga por exercício, o destaque "Sua maior evolução", medalhas e a Retrospectiva anual de 7 telas calculada no próprio aparelho.</p>
+          </div>
+          <div class="header-kpi">
+            <div class="header-kpi-val" id="evoGainVal">+18 kg</div>
+            <div class="header-kpi-lbl" id="evoGainLbl">Supino Reto · 12 semanas</div>
+          </div>
+        </div>
+
+        <div class="split-60-40" data-stagger="2">
+          <div class="panel" style="display:flex;flex-direction:column;">
+            <div class="panel-header">
+              <span class="panel-title">Progressão de carga (passe o mouse nos pontos)</span>
+              <div class="toggle-group" id="evoExGroup">
+                <button class="toggle-btn active" data-ex="supino">Supino Reto</button>
+                <button class="toggle-btn" data-ex="agacho">Agachamento</button>
+                <button class="toggle-btn" data-ex="remada">Remada Curvada</button>
+              </div>
+            </div>
+            <div class="chart-wrap" id="evoChartHost"></div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="insight-card mint">
+              <div class="insight-stat">Sua maior evolução</div>
+              <div class="insight-title">Destaque automático + card de story</div>
+              <p class="insight-text">O app identifica o exercício com maior evolução real e gera um cartão pronto para compartilhar — transformando consistência em orgulho visível.</p>
+            </div>
+            <div class="insight-card purple">
+              <div class="insight-stat">Minha Retrospectiva</div>
+              <div class="insight-title">7 telas no estilo "Wrapped" do treino</div>
+              <p class="insight-text">Calculada no aparelho, passa sozinha a cada 20 s com pausa, convite sazonal do Ferrinho e card final onde a pessoa escolhe exatamente o que quer exibir.</p>
+            </div>
+            <div class="insight-card">
+              <div class="insight-stat">Para o Personal</div>
+              <div class="insight-title">Argumento concreto de renovação</div>
+              <p class="insight-text">Em vez de "acho que você melhorou", o personal mostra a curva de carga e frequência real do trimestre.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 07 · MEDALHAS, TURMA & DESAFIOS -->
+    <section class="slide slide-grid-bg" data-slide="7" data-act="ATO III" data-act-name="EVOLUÇÃO, COMUNIDADE E IDENTIDADE"
+             data-accent="#f97316" data-accent2="#ffb27a" data-glow="rgba(249,115,22,0.22)"
+             data-title="Medalhas, Turma & Desafios" data-transition="shutter">
+      <div class="slide-inner">
+        <div class="slide-header" data-stagger="1">
+          <div class="slide-header-copy">
+            <div class="eyebrow">06 · Engajamento Saudável &amp; Privacidade</div>
+            <h2 class="slide-title">Consistência sem <em>culpa</em>. Comunidade sem exposição.</h2>
+            <p class="slide-subtitle">Gamificação pensada para quem treina de verdade: celebra constância e marcos reais, nunca compara carga ou corpo, e respeita quem prefere treinar quieto.</p>
+          </div>
+        </div>
+
+        <div class="grid-3" data-stagger="2">
+          <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="panel-header" style="margin-bottom:0;">
+              <span class="panel-title">Medalhas "Ferro e Anilha"</span>
+              <span class="badge warn">Sem culpa</span>
+            </div>
+            <div class="medals-row">
+              <!-- Medalha Bronze -->
+              <div class="medal-item">
+                <svg width="68" height="78" viewBox="0 0 68 78" role="img" aria-label="Medalha Bronze 10 treinos">
+                  <circle cx="34" cy="9" r="5" fill="none" stroke="#cd7f32" stroke-width="2.5"/>
+                  <circle cx="34" cy="43" r="28" fill="#5a3512" stroke="#e6a56a" stroke-width="3"/>
+                  <circle cx="34" cy="43" r="22" fill="none" stroke="#f97316" stroke-width="2.5"/>
+                  <circle cx="34" cy="43" r="17" fill="#10141c"/>
+                  <text x="34" y="49" text-anchor="middle" fill="#e6a56a" font-family="Oswald,sans-serif" font-size="18" font-weight="700">10</text>
+                </svg>
+                <span class="medal-label">Bronze · 10</span>
+              </div>
+              <!-- Medalha Prata -->
+              <div class="medal-item">
+                <svg width="68" height="78" viewBox="0 0 68 78" role="img" aria-label="Medalha Prata 50 treinos">
+                  <circle cx="34" cy="9" r="5" fill="none" stroke="#c0c7d1" stroke-width="2.5"/>
+                  <circle cx="34" cy="43" r="28" fill="#4a5361" stroke="#f1f3f7" stroke-width="3"/>
+                  <circle cx="34" cy="43" r="24" fill="none" stroke="#c0c7d1" stroke-width="1.5"/>
+                  <circle cx="34" cy="43" r="20" fill="none" stroke="#f97316" stroke-width="2.5"/>
+                  <circle cx="34" cy="43" r="16" fill="#10141c"/>
+                  <text x="34" y="49" text-anchor="middle" fill="#f1f3f7" font-family="Oswald,sans-serif" font-size="18" font-weight="700">50</text>
+                </svg>
+                <span class="medal-label">Prata · 50</span>
+              </div>
+              <!-- Medalha Ouro -->
+              <div class="medal-item">
+                <svg width="68" height="78" viewBox="0 0 68 78" role="img" aria-label="Medalha Ouro 100 treinos">
+                  <circle cx="34" cy="9" r="5" fill="none" stroke="#e2b443" stroke-width="2.5"/>
+                  <circle cx="34" cy="43" r="28" fill="#5e440a" stroke="#f6dc84" stroke-width="3"/>
+                  <circle cx="34" cy="43" r="24" fill="none" stroke="#e2b443" stroke-width="1.4"/>
+                  <circle cx="34" cy="43" r="20" fill="none" stroke="#f97316" stroke-width="2.5"/>
+                  <circle cx="34" cy="43" r="15.5" fill="#10141c"/>
+                  <text x="34" y="49" text-anchor="middle" fill="#f6dc84" font-family="Oswald,sans-serif" font-size="17" font-weight="700">100</text>
+                </svg>
+                <span class="medal-label">Ouro · 100</span>
+              </div>
+            </div>
+            <p class="insight-text">Marcos de treinos (10/25/50/100/200) e semanas ativas (4/12/26/52), com <strong>folga automática</strong> de 1 semana/mês e pausa de até 4 semanas sem quebrar a sequência.</p>
+          </div>
+
+          <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="panel-header" style="margin-bottom:0;">
+              <span class="panel-title">Mural da Turma</span>
+              <span class="badge mint">Social Leve</span>
+            </div>
+            <div style="padding:12px;border-radius:9px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);display:flex;flex-direction:column;gap:8px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="width:30px;height:30px;border-radius:50%;background:#2e6def;display:grid;place-items:center;font-family:var(--font-mono);font-size:12px;font-weight:700;">MA</span>
+                <div><strong style="font-size:13px;">Treino B concluído</strong><div style="font-size:11px;color:var(--ink-muted);">Exemplo ilustrativo · 48 min</div></div>
+              </div>
+              <div style="font-size:12.5px;color:var(--ink-secondary);">"Subi a carga na remada curvada hoje!"</div>
+              <div style="display:flex;gap:8px;font-family:var(--font-mono);font-size:11px;color:#ffb27a;">
+                <span>💪 4 reações</span><span>💬 2 comentários</span>
+              </div>
+            </div>
+            <p class="insight-text">Publicar é sempre opcional. Alunos do mesmo personal ou grupo de amigos incentivam uns aos outros sem virar rede social tóxica.</p>
+          </div>
+
+          <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="panel-header" style="margin-bottom:0;">
+              <span class="panel-title">Desafios por Consistência</span>
+              <span class="badge purple">Privacidade Nativa</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:7px;font-family:var(--font-mono);font-size:12px;">
+              <div style="display:flex;justify-content:space-between;padding:7px 10px;border-radius:7px;background:rgba(249,115,22,0.14);border:1px solid rgba(249,115,22,0.4);">
+                <span>1º Você</span><strong style="color:#ffb27a;">100% meta</strong>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:7px 10px;border-radius:7px;background:rgba(255,255,255,0.03);">
+                <span>2º Participante</span><span>88% meta</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:7px 10px;border-radius:7px;background:rgba(255,255,255,0.03);">
+                <span>3º Participante</span><span>75% meta</span>
+              </div>
+            </div>
+            <p class="insight-text">Ranking só aparece com <strong>mínimo de 5 pessoas</strong>, mede <strong>% de consistência</strong> (nunca peso/calorias) e "Aparecer nas artes" vem <strong>desligado por padrão</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 08 · CARDS COMPARTILHÁVEIS (INTERATIVO) -->
+    <section class="slide slide-grid-bg" data-slide="8" data-act="ATO III" data-act-name="EVOLUÇÃO, COMUNIDADE E IDENTIDADE"
+             data-accent="#8654f2" data-accent2="#c4a3ff" data-glow="rgba(134,84,242,0.24)"
+             data-title="Cards & Distribuição Orgânica" data-transition="depth">
+      <div class="slide-inner">
+        <div class="slide-header" data-stagger="1">
+          <div class="slide-header-copy">
+            <div class="eyebrow">07 · Motor de Crescimento Orgânico</div>
+            <h2 class="slide-title">Cada treino concluído vira <em>boca a boca</em> no Story.</h2>
+            <p class="slide-subtitle">Gerador nativo em Canvas (1080×1350 feed e 1080×1920 story) com 3 estilos visuais, cor do tema do aluno e assinatura <strong>@basedetreinoapp</strong>.</p>
+          </div>
+          <div class="header-kpi">
+            <div class="header-kpi-val">3 ESTILOS</div>
+            <div class="header-kpi-lbl">Placar · Ficha · Pôster</div>
+          </div>
+        </div>
+
+        <div class="split-40-60" data-stagger="2">
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div class="panel">
+              <div class="panel-title" style="margin-bottom:10px;">Estilo do Card</div>
+              <div class="toggle-group" id="cardStyleGroup">
+                <button class="toggle-btn active" data-style="placar">Placar</button>
+                <button class="toggle-btn" data-style="ficha">Ficha</button>
+                <button class="toggle-btn" data-style="poster">Pôster</button>
+              </div>
+              <div class="panel-title" style="margin:14px 0 10px;">Formato</div>
+              <div class="toggle-group" id="cardFmtGroup">
+                <button class="toggle-btn active" data-fmt="feed">Feed 4:5</button>
+                <button class="toggle-btn" data-fmt="story">Story 9:16</button>
+              </div>
+            </div>
+
+            <div class="insight-card purple">
+              <div class="insight-stat">Aquisição com CAC zero</div>
+              <div class="insight-title">Identidade pela forma, não só pela cor</div>
+              <p class="insight-text">Mesmo cada aluno usando seu próprio tema, a combinação de Oswald, anilha, Ferrinho comemorando e <code>@basedetreinoapp</code> torna o app reconhecível no Instagram.</p>
+            </div>
+          </div>
+
+          <div class="panel card-stage">
+            <div class="share-card-preview" id="shareCardPreview">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="sc-sign" id="scTag">PLACAR · TREINO A</span>
+                <div data-ferrinho="comemorando" data-size="38"></div>
+              </div>
+              <div id="scBody"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.12);padding-top:10px;">
+                <span class="sc-sign">@basedetreinoapp</span>
+                <span style="font-family:var(--font-mono);font-size:10px;color:#94a3b8;">EXEMPLO</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 09 · 7 TEMAS + MODO CLARO (SLIDE CLARO INTERATIVO) -->
+    <section class="slide slide-light" data-slide="9" data-act="ATO III" data-act-name="EVOLUÇÃO, COMUNIDADE E IDENTIDADE"
+             data-accent="#1d5fd6" data-accent2="#0f766e" data-glow="rgba(29,95,214,0.16)"
+             data-title="7 Temas + Modo Claro" data-transition="shutter">
+      <div class="slide-inner">
+        <div class="slide-header" data-stagger="1">
+          <div class="slide-header-copy">
+            <div class="eyebrow">08 · Personalização Real</div>
+            <h2 class="slide-title">Sete temas escuros + modo <em>Claro</em>. O Ferrinho acompanha.</h2>
+            <p class="slide-subtitle">Clique em qualquer tema real do Base de Treino abaixo para testar ao vivo como a interface e o mascote mudam mantendo contraste AA.</p>
+          </div>
+        </div>
+
+        <div class="split-60-40" data-stagger="2">
+          <div class="panel" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="panel-title" style="color:#475569;">Escolha o tema do aluno (7 temas escuros + modo Claro)</div>
+            <div class="theme-swatches" id="themeSwatches"></div>
+            <p style="font-size:13px;line-height:1.55;color:#475569;margin-top:auto;">
+              <strong>Por que isso importa:</strong> o app acompanha o gosto de cada aluno — do escuro calmo para treinar à noite ao modo claro para ambientes muito iluminados — sem perder a assinatura visual do Base de Treino.
+            </p>
+          </div>
+
+          <div class="mini-app-demo" id="miniAppDemo">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--demo-accent2);">TEMA ATIVO</div>
+                <div id="demoThemeName" style="font-family:var(--font-display);font-size:24px;text-transform:uppercase;">VERDE (PADRÃO)</div>
+              </div>
+              <div id="demoFerrinhoBox"></div>
+            </div>
+            <div class="mini-app-card">
+              <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--demo-dim);">PRÓXIMO TREINO</div>
+              <div style="font-family:var(--font-display);font-size:20px;margin:3px 0;">TREINO B · COSTAS &amp; BÍCEPS</div>
+              <div style="display:flex;gap:8px;margin-top:10px;">
+                <span style="padding:7px 14px;border-radius:7px;background:var(--demo-accent);color:var(--demo-accent-ink);font-family:var(--font-mono);font-size:11px;font-weight:700;">Começar treino</span>
+                <span style="padding:7px 12px;border-radius:7px;background:var(--demo-soft);color:var(--demo-accent2);font-family:var(--font-mono);font-size:11px;font-weight:600;">4 de 4 na semana</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10 · FERRINHO & FERRINHO IA (INTERATIVO) -->
+    <section class="slide slide-grid-bg" data-slide="10" data-act="ATO IV" data-act-name="FERRINHO & INTELIGÊNCIA"
+             data-accent="#d5307c" data-accent2="#ffa3d6" data-glow="rgba(213,48,124,0.22)"
+             data-title="Ferrinho & Ferrinho IA" data-transition="rise">
+      <div class="slide-inner">
+        <div class="slide-header" data-stagger="1">
+          <div class="slide-header-copy">
+            <div class="eyebrow">09 · Carisma + Inteligência Artificial Responsável</div>
+            <h2 class="slide-title">Um mascote que incentiva. Uma IA com <em>freios reais</em>.</h2>
+            <p class="slide-subtitle">O Ferrinho muda de humor com a rotina (sem nunca cobrar) e, no plano Anilhão, monta propostas de ficha de 4 semanas rodando com segurança no servidor.</p>
+          </div>
+        </div>
+
+        <div class="grid-2" data-stagger="2">
+          <div class="panel" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="panel-header" style="margin-bottom:0;">
+              <span class="panel-title">Teste as 6 expressões reais do Ferrinho</span>
+              <span class="badge">SVG em código</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:16px;padding:14px;border-radius:10px;background:rgba(255,255,255,0.03);border:1px solid var(--border-subtle);">
+              <div id="moodFerrinhoStage" style="flex-shrink:0;"></div>
+              <div>
+                <div id="moodLabel" style="font-family:var(--font-mono);font-size:11px;color:var(--act-accent-2);text-transform:uppercase;">ANIMADO</div>
+                <div id="moodPhrase" style="font-size:14.5px;color:#fff;margin-top:4px;line-height:1.45;"></div>
+              </div>
+            </div>
+            <div class="mood-grid" id="moodBtnGrid"></div>
+          </div>
+
+          <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
+            <div class="panel-header" style="margin-bottom:0;">
+              <span class="panel-title">Ferrinho IA no Servidor</span>
+              <span class="badge mint">Em piloto · Controlado</span>
+            </div>
+            <div class="insight-card mint">
+              <div class="insight-stat">Qualidade &amp; Segurança</div>
+              <div class="insight-text">Base de conhecimento com fichas-modelo aprovadas, revisão automática a cada 4 semanas e trava clara: <strong>não substitui um profissional de Educação Física</strong>.</div>
+            </div>
+            <div class="insight-card">
+              <div class="insight-stat">Governança de Custo &amp; Fallback</div>
+              <div class="insight-text">Chave protegida no servidor, cota mensal (4 propostas + 8 ajustes), <strong>teto diário automático de proteção</strong> e aviso transparente de "modo básico sem IA" em caso de limite ou instabilidade.</div>
+            </div>
+            <div class="insight-card warn">
+              <div class="insight-stat">Privacidade &amp; Saúde (LGPD)</div>
+              <div class="insight-text">Termo de ciência e consentimento de restrição de saúde versionados ("Prefiro não enviar / Pode enviar"), com limpeza automática agendada de retenção.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 11 · ENGENHARIA ENXUTA & RIGOR -->
+    <section class="slide slide-grid-bg" data-slide="11" data-act="ATO V" data-act-name="ENGENHARIA, MODELO E FUTURO"
+             data-accent="#2e6def" data-accent2="#34d399" data-glow="rgba(52,211,153,0.20)"
+             data-title="Engenharia & LGPD" data-transition="shutter">
+      <div class="slide-inner">
+        <div class="slide-header" data-stagger="1">
+          <div class="slide-header-copy">
+            <div class="eyebrow">10 · Maturidade Técnica (Indicadores Reais)</div>
+            <h2 class="slide-title">Arquitetura enxuta. Rigor de <em>produção</em>.</h2>
+            <p class="slide-subtitle">Custo mínimo de infraestrutura para escalar, sem abrir mão de segurança no banco de dados, homologação automatizada e privacidade desde a base.</p>
+          </div>
+        </div>
+
+        <div class="grid-4" data-stagger="2">
+          <div class="kpi-tile">
+            <div class="kpi-big" data-count-to="0" data-suffix="">0</div>
+            <div class="kpi-sub">Frameworks pesados</div>
+            <div class="kpi-note">HTML, CSS e JS puros. Carrega instantâneo, manutenção simples e zero dívida de build.</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-big" data-count-to="1296" data-suffix="">1.296</div>
+            <div class="kpi-sub">Asserções de segurança no banco</div>
+            <div class="kpi-note">Controle de acesso por linha (RLS) e funções revisadas, validados automaticamente antes de cada publicação.</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-big" data-count-to="94" data-suffix="">94</div>
+            <div class="kpi-sub">Testes automatizados de tela</div>
+            <div class="kpi-note">Portão de homologação confere fluxos, segurança, desempenho e backup cifrado antes de subir.</div>
+          </div>
+          <div class="kpi-tile">
+            <div class="kpi-big">LGPD</div>
+            <div class="kpi-sub">Privacidade desde a base</div>
+            <div class="kpi-note">"Baixar meus dados", consentimentos versionados, telemetria sem identificar pessoas e retenção automática.</div>
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;" data-stagger="3">
+          <div style="font-size:13.5px;color:var(--ink-secondary);">
+            <strong style="color:var(--ink-primary);">Arquitetura enxuta:</strong> front-end estático na borda + banco relacional com segurança por linha (RLS) + empacotamento Android. Infraestrutura leve para manter margens altas desde os primeiros pagantes.
+          </div>
+          <span class="badge mint">Pronto para crescer com segurança</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 12 · MODELO DE NEGÓCIO & ESCALA -->
+    <section class="slide slide-grid-bg" data-slide="12" data-act="ATO V" data-act-name="ENGENHARIA, MODELO E FUTURO"
+             data-accent="#2e6def" data-accent2="#34d399" data-glow="rgba(46,109,239,0.22)"
+             data-title="Modelo de Negócio & Planos" data-transition="depth">
+      <div class="slide-inner">
+        <div class="slide-header" data-stagger="1">
+          <div class="slide-header-copy">
+            <div class="eyebrow">11 · Aquisição B2B2C &amp; Camada de Planos (Já Estruturada)</div>
+            <h2 class="slide-title">O personal traz a turma. Os planos <em>multiplicam</em> o valor.</h2>
+            <p class="slide-subtitle">Distribuição natural via Personal Trainers + camada de assinaturas de alunos já estruturada no produto (em fase de piloto, sem cobrança ativa ainda).</p>
+          </div>
+        </div>
+
+        <div class="grid-3" data-stagger="2">
+          <div class="plan-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--bt-mint);">BARRA · PARA TREINAR</div>
+                <div style="font-family:var(--font-display);font-size:22px;">BASE DE TREINO</div>
+              </div>
+              <div data-ferrinho-tier="barra"></div>
+            </div>
+            <div class="plan-price">Grátis <span>sem mensalidade</span></div>
+            <ul class="plan-ul">
+              <li>Fichas do personal ou próprias, séries, cargas e descanso</li>
+              <li>Vídeos dos exercícios, histórico e gráfico de carga</li>
+              <li>Medalhas, metas, Turma, desafios e backup dos dados</li>
+            </ul>
+          </div>
+
+          <div class="plan-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:10.5px;color:#5cb8ff;">ANILHA · PARA ANALISAR</div>
+                <div style="font-family:var(--font-display);font-size:22px;">BASE PLUS</div>
+              </div>
+              <div data-ferrinho-tier="anilha"></div>
+            </div>
+            <div class="plan-price">R$ 14,90 <span>/mês previsto · em breve</span></div>
+            <ul class="plan-ul">
+              <li>Retrospectiva completa do mês e do ano</li>
+              <li>Comparação de períodos e metas detalhadas</li>
+              <li>Temas/cartões extras e relatório da evolução em PDF</li>
+            </ul>
+          </div>
+
+          <div class="plan-card featured">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <div style="font-family:var(--font-mono);font-size:10.5px;color:var(--bt-mint);">ANILHÃO · PROPOSTA</div>
+                <div style="font-family:var(--font-display);font-size:22px;">PLUS + FERRINHO IA</div>
+              </div>
+              <div data-ferrinho-tier="anilhao"></div>
+            </div>
+            <div class="plan-price">R$ 29,90 <span>/mês previsto · em breve</span></div>
+            <ul class="plan-ul">
+              <li>Tudo do Base Plus + códigos promocionais prontos</li>
+              <li>Proposta de ficha de 4 semanas para rotina e equipamentos</li>
+              <li>Até 4 propostas novas e 8 ajustes/mês com teto de custo</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="panel" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;" data-stagger="3">
+          <span style="font-size:13px;color:var(--ink-secondary);"><strong style="color:#fff;">Próximo horizonte:</strong> expansão do piloto com novos personais, publicação na Google Play e integração opcional com relógios/wearables (sempre autorizada pelo aluno).</span>
+          <span class="badge">Condição especial do piloto</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 13 · EPÍLOGO -->
+    <section class="slide" data-slide="13" data-act="ATO V" data-act-name="ENGENHARIA, MODELO E FUTURO"
+             data-accent="#2e6def" data-accent2="#34d399" data-glow="rgba(52,211,153,0.24)"
+             data-title="Bora Começar?" data-transition="rise">
+      <canvas class="slide-bg-canvas" id="canvasEpilogue"></canvas>
+      <div class="slide-scrim" style="background: radial-gradient(circle at 50% 45%, rgba(46,109,239,0.16) 0%, rgba(7,8,11,0.82) 60%, rgba(7,8,11,0.96) 100%);"></div>
+      <div class="slide-inner epilogue-center">
+        <div data-stagger="1" data-ferrinho="acenando" data-size="82"></div>
+        <div class="eyebrow" data-stagger="1" style="margin:0;">EPÍLOGO · PILOTO EM EVOLUÇÃO REAL</div>
+        <h2 class="s01-title" data-stagger="2" style="font-size:clamp(38px,6vw,78px);">
+          Treino simples.<br />Evolução <span class="serif-accent">à vista.</span>
+        </h2>
+        <p class="s01-lead" data-stagger="3" style="text-align:center;">
+          Estamos em piloto ativo, refinando cada detalhe com uso real na academia.
+          Quer testar com seus alunos ou conversar sobre parceria?
+        </p>
+        <div class="s01-actions" data-stagger="4" style="justify-content:center;">
+          <a class="cta-ignite" href="https://basedetreino.com.br" target="_blank" rel="noopener">basedetreino.com.br →</a>
+          <button class="btn-ghost" id="btnReplaySim">Testar Simulador (Slide 4)</button>
+          <button class="btn-ghost" id="btnOpenGridEnd">Mapa de Slides (G)</button>
+          <button class="btn-ghost" id="btnRestart">Reiniciar (R)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM HUD -->
+  <footer class="hud-bottom">
+    <div class="hud-meta-left">
+      <span class="hud-counter" id="hudCounter">01 / 13</span>
+      <span id="hudSlideTitle">Base de Treino</span>
+    </div>
+    <div class="hud-dots" id="hudDots" aria-label="Navegação por slides"></div>
+    <div class="hud-nav-btns">
+      <button class="nav-btn" id="btnPrev" aria-label="Slide anterior">←</button>
+      <button class="nav-btn" id="btnNext" aria-label="Próximo slide">→</button>
+    </div>
+  </footer>
+
+  <!-- MODAL MAPA DE SLIDES (G) -->
+  <div class="overview-modal" id="overviewModal" aria-hidden="true">
+    <div class="overview-head">
+      <div>
+        <div class="eyebrow" style="margin-bottom:4px;">MAPA NARRATIVO · 13 SLIDES</div>
+        <h2 style="font-family:var(--font-display);font-size:28px;text-transform:uppercase;">Visão Geral da Apresentação</h2>
+      </div>
+      <button class="btn-ghost" id="btnCloseGrid">Fechar [ESC]</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <!-- GAVETA DE NOTAS DO APRESENTADOR (N) -->
+  <aside class="notes-drawer" id="notesDrawer" aria-hidden="true">
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="panel-title">Notas do Apresentador</span>
+      <button class="hud-btn" id="btnCloseNotes">✕</button>
+    </div>
+    <div id="notesContent" class="notes-body"></div>
+  </aside>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ====================================================================
+         1. SVG OFICIAL DO FERRINHO (identidade visual do Base de Treino)
+         ==================================================================== */
+      function ferrinhoSVG(estado, size = 64) {
+        const olhos = {
+          animado: '<path d="M23 30q3-4 6 0M35 30q3-4 6 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+          saudade: '<circle cx="26" cy="30" r="2.6" fill="#fff"/><circle cx="38" cy="30" r="2.6" fill="#fff"/><path d="M22 26.5l6-2.5M42 26.5l-6-2.5" stroke="#fff" stroke-width="2" stroke-linecap="round"/>',
+          esperando: '<circle cx="27.5" cy="30" r="2.6" fill="#fff"/><circle cx="39.5" cy="30" r="2.6" fill="#fff"/>',
+          cochilando: '<path d="M23 31h6M35 31h6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
+          comemorando: '<path d="M23 30q3-4 6 0M35 30q3-4 6 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+          acenando: '<circle cx="26" cy="30" r="2.6" fill="#fff"/><circle cx="38" cy="30" r="2.6" fill="#fff"/>'
+        }[estado] || '';
+        const boca = {
+          animado: '<path d="M25 37q7 7 14 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>',
+          saudade: '<path d="M27 40q5-3 10 0" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+          esperando: '<path d="M27 39h10" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
+          cochilando: '<ellipse cx="32" cy="39" rx="2.6" ry="2" fill="#fff"/>',
+          comemorando: '<path d="M25 36q7 8 14 0z" fill="#fff"/>',
+          acenando: '<path d="M25 37q7 6 14 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>'
+        }[estado] || '';
+        const extra = {
+          animado: '<path d="M52 10l1.5 3.5L57 15l-3.5 1.5L52 20l-1.5-3.5L47 15l3.5-1.5z" fill="var(--accent2)"/>',
+          saudade: '<path d="M53 13c1.5-3 6-2 4.5 1.5L53 19l-4.5-4.5C47 11 51.5 10 53 13z" fill="var(--danger)"/>',
+          esperando: '<circle cx="53" cy="13" r="6" fill="none" stroke="var(--accent2)" stroke-width="2"/><path d="M53 10v3.5l2.5 1.5" stroke="var(--accent2)" stroke-width="2" fill="none" stroke-linecap="round"/>',
+          cochilando: '<text x="47" y="14" font-size="9" font-weight="700" fill="var(--accent2)">z</text><text x="53" y="8" font-size="7" font-weight="700" fill="var(--accent2)">z</text>',
+          comemorando: '<path d="M8 8l1.2 2.8L12 12l-2.8 1.2L8 16l-1.2-2.8L4 12l2.8-1.2zM56 6l1.2 2.8L60 10l-2.8 1.2L56 14l-1.2-2.8L52 10l2.8-1.2z" fill="var(--accent2)"/>',
+          acenando: '<g class="mascote-mao"><circle cx="56" cy="14" r="4.5" fill="var(--accent2)"/><path d="M60 6q3 2 3 5M52 5q-2 1-2 3" stroke="var(--accent2)" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>'
+        }[estado] || '';
+        return `<svg class="mascote mascote-${estado}" viewBox="0 0 64 64" width="${size}" height="${size}" role="img" aria-label="Ferrinho ${estado}">
+          <rect x="2" y="24" width="7" height="16" rx="3" fill="var(--accent2)"/>
+          <rect x="55" y="24" width="7" height="16" rx="3" fill="var(--accent2)"/>
+          <rect x="7" y="29" width="50" height="6" rx="3" fill="var(--accent2)" opacity=".55"/>
+          <rect x="12" y="14" width="40" height="36" rx="12" fill="var(--accent)"/>${olhos}${boca}${extra}</svg>`;
+      }
+
+      function ferrinhoTierSVG(nivel, size = 48) {
+        const fundo = {
+          barra: '',
+          anilha: '<circle cx="32" cy="32" r="34" fill="none" stroke="var(--accent2)" stroke-width="3" opacity=".7"/>',
+          anilhao: '<circle cx="32" cy="32" r="35.5" fill="var(--accent2)" opacity=".18"/><circle cx="32" cy="32" r="34" fill="none" stroke="var(--accent2)" stroke-width="3.5" opacity=".85"/><path d="M4 -3l2.2 5L11 4.2 6.2 6.4 4 11.4 1.8 6.4 -3 4.2 1.8 2z" fill="var(--accent2)"/>'
+        }[nivel] || '';
+        const vb = nivel === 'barra' ? '0 0 64 64' : '-5 -5 74 74';
+        return `<svg viewBox="${vb}" width="${size}" height="${size}" role="img" aria-label="Ferrinho ${nivel}">${fundo}
+          <rect x="2" y="24" width="7" height="16" rx="3" fill="var(--accent2)"/><rect x="55" y="24" width="7" height="16" rx="3" fill="var(--accent2)"/>
+          <rect x="7" y="29" width="50" height="6" rx="3" fill="var(--accent2)" opacity=".55"/><rect x="12" y="14" width="40" height="36" rx="12" fill="var(--accent)"/>
+          <path d="M23 30q3-4 6 0M35 30q3-4 6 0M25 37q7 7 14 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/></svg>`;
+      }
+
+      document.querySelectorAll('[data-ferrinho]').forEach(el => {
+        el.innerHTML = ferrinhoSVG(el.dataset.ferrinho, Number(el.dataset.size || 64));
+      });
+      document.querySelectorAll('[data-ferrinho-tier]').forEach(el => {
+        el.innerHTML = ferrinhoTierSVG(el.dataset.ferrinhoTier, 46);
+      });
+
+      /* ====================================================================
+         2. NOTAS DO APRESENTADOR (POR SLIDE — PERSONAL + PARCEIRO/INVESTIDOR)
+         ==================================================================== */
+      const NOTES = [
+        '<span class="notes-tag" style="background:rgba(46,109,239,.2);color:#93c5fd;">Abertura</span><br>Comece direto com a promessa real do Base de Treino: conectar o personal que monta o treino e o aluno que executa na academia. Mostre que o produto já está em piloto ativo.',
+        '<span class="notes-tag" style="background:rgba(52,211,153,.2);color:#34d399;">Personal + Investidor</span><br>Para o personal: destaque a dor do PDF solto no WhatsApp e de perder aluno sem perceber. Para parceiros: esse é um mercado gigantesco ainda operado de forma manual.',
+        '<span class="notes-tag" style="background:rgba(46,109,239,.2);color:#93c5fd;">Foco Personal</span><br>Alterne entre Treino A e Treino B. Destaque que o app não troca nomes de exercício sozinho — respeita o vocabulário do professor e avisa se algum item ficar sem vídeo.',
+        '<span class="notes-tag" style="background:rgba(52,211,153,.2);color:#34d399;">Demo ao Vivo</span><br>Clique nas 3 séries durante a apresentação! Na 3ª série, suba para 62 kg e marque Feito para disparar o banner de recorde com o Ferrinho comemorando. Mostra fluidez sem abrir outro app.',
+        '<span class="notes-tag" style="background:rgba(6,133,95,.25);color:#6ee7b7;">Técnico + Uso Real</span><br>Reforce que academia tem sinal ruim. Funcionar offline no PWA e já ter empacotamento Android elimina barreira de entrada e reduz atrito no onboarding.',
+        '<span class="notes-tag" style="background:rgba(46,109,239,.2);color:#93c5fd;">Retenção</span><br>Passe o mouse nos pontos do gráfico e alterne os exercícios. Para o personal: isso prova resultado na renovação. Para investidores: evolução visível reduz churn.',
+        '<span class="notes-tag" style="background:rgba(249,115,22,.2);color:#ffb27a;">Diferencial de Produto</span><br>Destaque o cuidado ético: folga automática sem culpa, ranking só com 5+ pessoas medindo consistência (nunca peso/calorias) e privacidade ligada por padrão nas artes.',
+        '<span class="notes-tag" style="background:rgba(134,84,242,.22);color:#c4a3ff;">Crescimento Orgânico</span><br>Alterne Placar / Ficha / Pôster e Feed / Story. Para investidores: cada compartilhamento com @basedetreinoapp cria aquisição orgânica recorrente com CAC zero.',
+        '<span class="notes-tag" style="background:rgba(29,95,214,.2);color:#93c5fd;">Identidade Visual</span><br>Clique nos 7 temas escuros e no modo Claro. Mostre que o Ferrinho e toda a interface se adaptam preservando contraste e identidade.',
+        '<span class="notes-tag" style="background:rgba(213,48,124,.22);color:#ffa3d6;">Carisma + IA Segura</span><br>Clique nos humores do Ferrinho. Depois destaque para investidores a governança do Ferrinho IA: teto diário automático de proteção, modo básico de fallback e consentimento LGPD versionado.',
+        '<span class="notes-tag" style="background:rgba(52,211,153,.2);color:#34d399;">Foco Investidor / Parceiro</span><br>Estes indicadores são reais do projeto: zero framework pesado, 1.296 asserções de segurança no banco, 94 testes automatizados de tela e LGPD nativa. Mostra disciplina de engenharia rara em fase piloto.',
+        '<span class="notes-tag" style="background:rgba(46,109,239,.2);color:#93c5fd;">Modelo de Negócio</span><br>Explique o motor B2B2C: o personal adota para ganhar tempo/retenção e traz sua base de alunos. A camada de planos Barra / Anilha / Anilhão já está estruturada para ativar pós-piloto.',
+        '<span class="notes-tag" style="background:rgba(52,211,153,.2);color:#34d399;">Fechamento</span><br>Convide o personal para entrar no próximo grupo do piloto ou o parceiro para aprofundar o roadmap e próximos passos.'
+      ];
+
+      /* ====================================================================
+         3. MOTOR DO DECK (NAVEGAÇÃO, HASH, TECLADO, SWIPE, ATOS, CONTADORES)
+         ==================================================================== */
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const total = slides.length;
+      let current = 0;
+      let lastAct = '';
+      let wheelLock = false;
+
+      const progressBar = document.getElementById('progressBar');
+      const hudActCode = document.getElementById('hudActCode');
+      const hudActName = document.getElementById('hudActName');
+      const hudCounter = document.getElementById('hudCounter');
+      const hudSlideTitle = document.getElementById('hudSlideTitle');
+      const hudDots = document.getElementById('hudDots');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const actBanner = document.getElementById('actBanner');
+      const actBannerKicker = document.getElementById('actBannerKicker');
+      const actBannerTitle = document.getElementById('actBannerTitle');
+      const overviewModal = document.getElementById('overviewModal');
+      const overviewGrid = document.getElementById('overviewGrid');
+      const notesDrawer = document.getElementById('notesDrawer');
+      const notesContent = document.getElementById('notesContent');
+
+      // Criar dots e mapa de overview
+      slides.forEach((s, i) => {
+        const dot = document.createElement('button');
+        dot.className = 'hud-dot';
+        dot.title = `${String(i + 1).padStart(2, '0')} · ${s.dataset.title}`;
+        dot.addEventListener('click', () => goTo(i));
+        hudDots.appendChild(dot);
+
+        const card = document.createElement('button');
+        card.className = 'overview-card';
+        card.innerHTML = `<div class="ov-num">${String(i + 1).padStart(2, '0')}</div>
+          <div class="ov-title">${s.dataset.title}</div>
+          <div class="ov-act">${s.dataset.act} · ${s.dataset.actName}</div>`;
+        card.addEventListener('click', () => { toggleGrid(false); goTo(i); });
+        overviewGrid.appendChild(card);
+      });
+
+      function animateCounters(slideEl) {
+        slideEl.querySelectorAll('[data-count-to]').forEach(el => {
+          const target = Number(el.dataset.countTo);
+          const suffix = el.dataset.suffix || '';
+          const dur = 750;
+          const start = performance.now();
+          function tick(now) {
+            const p = Math.min(1, (now - start) / dur);
+            const eased = 1 - Math.pow(1 - p, 3);
+            const val = Math.round(target * eased);
+            el.textContent = val.toLocaleString('pt-BR') + suffix;
+            if (p < 1) requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        });
+      }
+
+      let bannerTimer = null;
+      function flashActBanner(code, name) {
+        actBannerKicker.textContent = code;
+        actBannerTitle.textContent = name;
+        actBanner.classList.add('show');
+        clearTimeout(bannerTimer);
+        bannerTimer = setTimeout(() => actBanner.classList.remove('show'), 780);
+      }
+
+      function goTo(index, opts = {}) {
+        const nextIdx = Math.max(0, Math.min(total - 1, index));
+        if (nextIdx === current && !opts.force) return;
+
+        const prevEl = slides[current];
+        const nextEl = slides[nextIdx];
+
+        if (prevEl !== nextEl) {
+          prevEl.classList.remove('active');
+          prevEl.classList.add('leaving');
+          setTimeout(() => prevEl.classList.remove('leaving'), 650);
+        }
+        nextEl.classList.add('active');
+        current = nextIdx;
+
+        // Tema dinâmico do slide
+        const root = document.documentElement;
+        root.style.setProperty('--act-accent', nextEl.dataset.accent || '#2e6def');
+        root.style.setProperty('--act-accent-2', nextEl.dataset.accent2 || '#34d399');
+        root.style.setProperty('--act-glow', nextEl.dataset.glow || 'rgba(46,109,239,0.22)');
+        document.body.classList.toggle('theme-light', nextEl.classList.contains('slide-light'));
+
+        // HUD
+        const act = nextEl.dataset.act;
+        const actName = nextEl.dataset.actName;
+        if (lastAct && act !== lastAct && !opts.silentBanner) flashActBanner(act, actName);
+        lastAct = act;
+
+        hudActCode.textContent = act;
+        hudActName.textContent = actName;
+        hudCounter.textContent = `${String(current + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+        hudSlideTitle.textContent = nextEl.dataset.title;
+        progressBar.style.width = `${((current + 1) / total) * 100}%`;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+
+        hudDots.querySelectorAll('.hud-dot').forEach((d, i) => d.classList.toggle('active', i === current));
+        overviewGrid.querySelectorAll('.overview-card').forEach((c, i) => c.classList.toggle('current', i === current));
+        notesContent.innerHTML = NOTES[current] || '';
+
+        if (!opts.skipHash) history.replaceState(null, '', `#slide=${current + 1}`);
+        animateCounters(nextEl);
+      }
+
+      // Controles HUD
+      btnPrev.addEventListener('click', () => goTo(current - 1));
+      btnNext.addEventListener('click', () => goTo(current + 1));
+      document.getElementById('btnStart').addEventListener('click', () => goTo(1));
+      document.getElementById('btnReplaySim').addEventListener('click', () => goTo(3));
+      document.getElementById('btnOpenGridEnd').addEventListener('click', () => toggleGrid(true));
+      document.getElementById('btnRestart').addEventListener('click', () => goTo(0));
+
+      function toggleGrid(force) {
+        const open = typeof force === 'boolean' ? force : !overviewModal.classList.contains('open');
+        overviewModal.classList.toggle('open', open);
+        overviewModal.setAttribute('aria-hidden', String(!open));
+        document.getElementById('btnGrid').classList.toggle('is-on', open);
+      }
+      function toggleNotes(force) {
+        const open = typeof force === 'boolean' ? force : !notesDrawer.classList.contains('open');
+        notesDrawer.classList.toggle('open', open);
+        notesDrawer.setAttribute('aria-hidden', String(!open));
+        document.getElementById('btnNotes').classList.toggle('is-on', open);
+      }
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      }
+
+      document.getElementById('btnGrid').addEventListener('click', () => toggleGrid());
+      document.getElementById('btnCloseGrid').addEventListener('click', () => toggleGrid(false));
+      document.getElementById('btnNotes').addEventListener('click', () => toggleNotes());
+      document.getElementById('btnCloseNotes').addEventListener('click', () => toggleNotes(false));
+      document.getElementById('btnFullscreen').addEventListener('click', toggleFullscreen);
+
+      // Teclado
+      window.addEventListener('keydown', e => {
+        if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return;
+        const k = e.key.toLowerCase();
+        if (k === 'escape') { toggleGrid(false); toggleNotes(false); return; }
+        if (overviewModal.classList.contains('open')) return;
+        if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+        else if (e.key === 'End') { e.preventDefault(); goTo(total - 1); }
+        else if (k === 'g') toggleGrid();
+        else if (k === 'n') toggleNotes();
+        else if (k === 'f') toggleFullscreen();
+        else if (k === 'm') toggleAudio();
+        else if (k === 'r') goTo(0);
+      });
+
+      // Roda do mouse e swipe
+      window.addEventListener('wheel', e => {
+        if (overviewModal.classList.contains('open') || wheelLock || Math.abs(e.deltaY) < 28) return;
+        wheelLock = true;
+        goTo(current + (e.deltaY > 0 ? 1 : -1));
+        setTimeout(() => { wheelLock = false; }, 560);
+      }, { passive: true });
+
+      let touchX = null;
+      window.addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+      window.addEventListener('touchend', e => {
+        if (touchX == null) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        touchX = null;
+        if (Math.abs(dx) > 48) goTo(current + (dx < 0 ? 1 : -1));
+      }, { passive: true });
+
+      // Cursor aura
+      const aura = document.getElementById('cursorAura');
+      window.addEventListener('mousemove', e => {
+        aura.style.left = e.clientX + 'px';
+        aura.style.top = e.clientY + 'px';
+      }, { passive: true });
+
+      /* ====================================================================
+         4. TRILHA AMBIENTE SUTIL (WEB AUDIO API — OFF POR PADRÃO)
+         ==================================================================== */
+      let audioCtx = null, masterGain = null, audioOn = false;
+      function toggleAudio() {
+        const btn = document.getElementById('btnSound');
+        const lbl = document.getElementById('soundLabel');
+        if (!audioOn) {
+          if (!audioCtx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            audioCtx = new AC();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.0001;
+            masterGain.connect(audioCtx.destination);
+            [110, 164.81, 220].forEach((freq, idx) => {
+              const osc = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              osc.type = idx === 0 ? 'sine' : 'triangle';
+              osc.frequency.value = freq;
+              g.gain.value = idx === 0 ? 0.05 : 0.018;
+              osc.connect(g); g.connect(masterGain); osc.start();
+            });
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          masterGain.gain.linearRampToValueAtTime(0.45, audioCtx.currentTime + 0.6);
+          audioOn = true; lbl.textContent = 'SOM: ON'; btn.classList.add('is-on');
+        } else {
+          if (masterGain && audioCtx) masterGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.4);
+          audioOn = false; lbl.textContent = 'SOM: OFF'; btn.classList.remove('is-on');
+        }
+      }
+      document.getElementById('btnSound').addEventListener('click', toggleAudio);
+
+      /* ====================================================================
+         5. INTERAÇÕES DOS SLIDES
+         ==================================================================== */
+
+      // --- SLIDE 03: Parser interativo do Personal ---
+      const FICHAS = {
+        a: {
+          raw: `TREINO A — PEITO E TRÍCEPS (val. 30 dias)\nSupino reto barra — 3x8-10 · desc 90s\nSupino inclinado halteres — 3x10 · desc 75s\nCrucifixo máquina — 3x12 · desc 60s\nTríceps corda — 3x12 · desc 60s\nSupino guiado pegada fechada — 3x10`,
+          items: [
+            { nome: 'Supino reto barra', meta: '3×8–10 · 90s', ok: true },
+            { nome: 'Supino inclinado halteres', meta: '3×10 · 75s', ok: true },
+            { nome: 'Crucifixo máquina', meta: '3×12 · 60s', ok: true },
+            { nome: 'Tríceps corda', meta: '3×12 · 60s', ok: true },
+            { nome: 'Supino guiado pegada fechada', meta: 'Fora do catálogo · manter nome (sem vídeo)', ok: false }
+          ]
+        },
+        b: {
+          raw: `TREINO B — COSTAS E BÍCEPS (val. 30 dias)\nPuxada frontal aberta — 4x10 · desc 90s\nRemada curvada pronada — 3x8-10 · desc 90s\nRemada baixa triângulo — 3x12 · desc 60s\nRosca direta barra W — 3x10 · desc 60s\nRosca martelo alternada — 3x12 · desc 60s`,
+          items: [
+            { nome: 'Puxada frontal aberta', meta: '4×10 · 90s · vídeo exato', ok: true },
+            { nome: 'Remada curvada pronada', meta: '3×8–10 · 90s · vídeo exato', ok: true },
+            { nome: 'Remada baixa triângulo', meta: '3×12 · 60s · vídeo exato', ok: true },
+            { nome: 'Rosca direta barra W', meta: '3×10 · 60s · vídeo exato', ok: true },
+            { nome: 'Rosca martelo alternada', meta: '3×12 · 60s · vídeo exato', ok: true }
+          ]
+        }
+      };
+      function renderFicha(key) {
+        const f = FICHAS[key];
+        document.getElementById('rawFichaBox').textContent = f.raw;
+        document.getElementById('parsedFichaList').innerHTML = f.items.map(it =>
+          `<div class="parsed-row ${it.ok ? '' : 'warn-row'}">
+            <span><strong>${it.nome}</strong></span>
+            <span class="parsed-meta" style="${it.ok ? '' : 'color:#fbbf24;'}">${it.ok ? '✓ ' : '⚠ '}${it.meta}</span>
+          </div>`
+        ).join('');
+      }
+      document.getElementById('fichaPresetGroup').addEventListener('click', e => {
+        const b = e.target.closest('[data-preset]'); if (!b) return;
+        document.querySelectorAll('#fichaPresetGroup .toggle-btn').forEach(x => x.classList.toggle('active', x === b));
+        renderFicha(b.dataset.preset);
+      });
+      renderFicha('a');
+
+      // --- SLIDE 04: Simulador de Treino do Aluno ---
+      let simSets = [
+        { id: 1, kg: 60, reps: 10, done: false },
+        { id: 2, kg: 60, reps: 10, done: false },
+        { id: 3, kg: 62, reps: 10, done: false }
+      ];
+      let restSec = 90, restInt = null;
+
+      function updateRestUI() {
+        const m = String(Math.floor(restSec / 60)).padStart(2, '0');
+        const s = String(restSec % 60).padStart(2, '0');
+        document.getElementById('restTimerTxt').textContent = `${m}:${s}`;
+      }
+      function startRest() {
+        clearInterval(restInt); restSec = 90; updateRestUI();
+        document.getElementById('btnRestToggle').textContent = 'Pausar';
+        restInt = setInterval(() => {
+          restSec = Math.max(0, restSec - 1); updateRestUI();
+          if (restSec === 0) { clearInterval(restInt); restInt = null; document.getElementById('btnRestToggle').textContent = 'Iniciar'; }
+        }, 1000);
+      }
+      function renderSimSets() {
+        const host = document.getElementById('simSetsContainer');
+        host.innerHTML = simSets.map((s, idx) => `
+          <div class="set-row ${s.done ? 'done' : ''}">
+            <span style="font-family:var(--font-mono);font-size:12px;color:#8c8c95;">#${s.id}</span>
+            <input class="set-input" type="number" value="${s.kg}" data-idx="${idx}" data-field="kg" aria-label="Carga série ${s.id}">
+            <input class="set-input" type="number" value="${s.reps}" data-idx="${idx}" data-field="reps" aria-label="Repetições série ${s.id}">
+            <button class="set-check-btn" data-toggle="${idx}">${s.done ? '✓ FEITO' : 'MARCAR'}</button>
+          </div>`).join('');
+        const vol = simSets.filter(s => s.done).reduce((a, s) => a + (Number(s.kg) * Number(s.reps)), 0);
+        document.getElementById('simVolumeVal').textContent = vol.toLocaleString('pt-BR') + ' kg';
+        const hasPR = simSets.some(s => s.done && Number(s.kg) > 60);
+        document.getElementById('prBanner').classList.toggle('show', hasPR);
+      }
+      document.getElementById('simSetsContainer').addEventListener('input', e => {
+        const idx = e.target.dataset.idx, f = e.target.dataset.field;
+        if (idx == null || !f) return;
+        simSets[idx][f] = Number(e.target.value) || 0;
+        const vol = simSets.filter(s => s.done).reduce((a, s) => a + (Number(s.kg) * Number(s.reps)), 0);
+        document.getElementById('simVolumeVal').textContent = vol.toLocaleString('pt-BR') + ' kg';
+        document.getElementById('prBanner').classList.toggle('show', simSets.some(s => s.done && Number(s.kg) > 60));
+      });
+      document.getElementById('simSetsContainer').addEventListener('click', e => {
+        const b = e.target.closest('[data-toggle]'); if (!b) return;
+        const i = Number(b.dataset.toggle);
+        simSets[i].done = !simSets[i].done;
+        renderSimSets();
+        if (simSets[i].done) startRest();
+      });
+      document.getElementById('btnRestToggle').addEventListener('click', () => {
+        if (restInt) { clearInterval(restInt); restInt = null; document.getElementById('btnRestToggle').textContent = 'Iniciar'; }
+        else startRest();
+      });
+      document.getElementById('btnSimReset').addEventListener('click', () => {
+        clearInterval(restInt); restInt = null; restSec = 90; updateRestUI();
+        document.getElementById('btnRestToggle').textContent = 'Iniciar';
+        simSets = [{ id: 1, kg: 60, reps: 10, done: false }, { id: 2, kg: 60, reps: 10, done: false }, { id: 3, kg: 62, reps: 10, done: false }];
+        renderSimSets();
+      });
+      renderSimSets();
+
+      // --- SLIDE 06: Gráfico Interativo de Evolução ---
+      const EVO_DATA = {
+        supino: { label: 'Supino Reto · 12 semanas', gain: '+18 kg', pts: [44, 46, 48, 50, 52, 54, 56, 58, 60, 62] },
+        agacho: { label: 'Agachamento Livre · 12 semanas', gain: '+24 kg', pts: [60, 64, 66, 70, 72, 76, 78, 80, 82, 84] },
+        remada: { label: 'Remada Curvada · 12 semanas', gain: '+14 kg', pts: [40, 42, 42, 44, 46, 48, 50, 50, 52, 54] }
+      };
+      const tooltip = document.getElementById('vizTooltip');
+
+      function renderEvoChart(key) {
+        const d = EVO_DATA[key];
+        document.getElementById('evoGainVal').textContent = d.gain;
+        document.getElementById('evoGainLbl').textContent = d.label;
+
+        const w = 620, h = 230, pad = { l: 42, r: 22, t: 20, b: 30 };
+        const minV = Math.min(...d.pts) - 6, maxV = Math.max(...d.pts) + 6;
+        const x = i => pad.l + (i / (d.pts.length - 1)) * (w - pad.l - pad.r);
+        const y = v => h - pad.b - ((v - minV) / (maxV - minV)) * (h - pad.t - pad.b);
+
+        const linePath = d.pts.map((v, i) => `${i === 0 ? 'M' : 'L'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+        const areaPath = `${linePath} L${x(d.pts.length - 1).toFixed(1)},${h - pad.b} L${x(0).toFixed(1)},${h - pad.b} Z`;
+
+        const gridLines = [0, 0.5, 1].map(t => {
+          const val = Math.round(minV + t * (maxV - minV));
+          const yy = y(val).toFixed(1);
+          return `<line x1="${pad.l}" y1="${yy}" x2="${w - pad.r}" y2="${yy}" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 4"/>
+                  <text x="${pad.l - 8}" y="${Number(yy) + 4}" text-anchor="end" fill="#6c7080" font-family="IBM Plex Mono,monospace" font-size="10">${val}kg</text>`;
+        }).join('');
+
+        const dots = d.pts.map((v, i) => `
+          <circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="5.5" fill="#0c0c0e" stroke="#34d399" stroke-width="2.5"
+                  class="evo-pt" data-sem="Sem ${i + 1}" data-kg="${v}" style="cursor:pointer;"/>
+          <text x="${x(i).toFixed(1)}" y="${h - 10}" text-anchor="middle" fill="#6c7080" font-family="IBM Plex Mono,monospace" font-size="9.5">S${i + 1}</text>
+        `).join('');
+
+        const host = document.getElementById('evoChartHost');
+        host.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+          <defs>
+            <linearGradient id="evoGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#34d399" stop-opacity="0.34"/>
+              <stop offset="100%" stop-color="#34d399" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          ${gridLines}
+          <path d="${areaPath}" fill="url(#evoGrad)"/>
+          <path d="${linePath}" fill="none" stroke="#34d399" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          ${dots}
+        </svg>`;
+
+        host.querySelectorAll('.evo-pt').forEach(pt => {
+          pt.addEventListener('mouseenter', e => {
+            tooltip.innerHTML = `<strong>${pt.dataset.sem}</strong><br>Carga registrada: <strong>${pt.dataset.kg} kg</strong><br><span style="color:#94a3b8;font-size:10.5px;">Exemplo ilustrativo</span>`;
+            tooltip.classList.add('show');
+          });
+          pt.addEventListener('mousemove', e => {
+            tooltip.style.left = (e.clientX + 14) + 'px';
+            tooltip.style.top = (e.clientY - 12) + 'px';
+          });
+          pt.addEventListener('mouseleave', () => tooltip.classList.remove('show'));
+        });
+      }
+      document.getElementById('evoExGroup').addEventListener('click', e => {
+        const b = e.target.closest('[data-ex]'); if (!b) return;
+        document.querySelectorAll('#evoExGroup .toggle-btn').forEach(x => x.classList.toggle('active', x === b));
+        renderEvoChart(b.dataset.ex);
+      });
+      renderEvoChart('supino');
+
+      // --- SLIDE 08: Cards Compartilháveis ---
+      let cardStyle = 'placar', cardFmt = 'feed';
+      function renderShareCard() {
+        const el = document.getElementById('shareCardPreview');
+        const tag = document.getElementById('scTag');
+        const body = document.getElementById('scBody');
+        el.className = `share-card-preview ${cardFmt === 'story' ? 'is-story' : ''} style-${cardStyle}`;
+        tag.textContent = `${cardStyle.toUpperCase()} · ${cardFmt === 'story' ? 'STORY 9:16' : 'FEED 4:5'}`;
+        if (cardStyle === 'placar') {
+          body.innerHTML = `<div style="font-family:var(--font-mono);font-size:10px;color:#94a3b8;">TREINO CONCLUÍDO</div>
+            <div class="sc-big-num">+12%</div>
+            <div style="font-size:13px;color:#e2e8f0;margin-top:4px;">Evolução no Supino Reto</div>
+            <div style="display:flex;gap:12px;margin-top:14px;font-family:var(--font-mono);font-size:11px;color:#cbd5e1;"><span>48 min</span><span>·</span><span>18 séries</span></div>`;
+        } else if (cardStyle === 'ficha') {
+          body.innerHTML = `<div style="font-family:var(--font-mono);font-size:10px;color:#34d399;margin-bottom:8px;">FICHA DO DIA · TREINO A</div>
+            <div style="display:flex;flex-direction:column;gap:6px;font-family:var(--font-mono);font-size:11px;color:#e2e8f0;">
+              <div>✓ Supino reto · 3×10</div><div>✓ Supino inclinado · 3×10</div>
+              <div>✓ Crucifixo · 3×12</div><div>✓ Tríceps corda · 3×12</div>
+            </div>`;
+        } else {
+          body.innerHTML = `<div style="font-family:var(--font-mono);font-size:10px;color:#93c5fd;">SEMANA FECHADA</div>
+            <div class="sc-big-num" style="font-size:48px;">4 DE 4</div>
+            <div style="font-size:13px;color:#f1f5f9;margin-top:6px;">Meta semanal concluída com consistência.</div>`;
+        }
+      }
+      document.getElementById('cardStyleGroup').addEventListener('click', e => {
+        const b = e.target.closest('[data-style]'); if (!b) return;
+        cardStyle = b.dataset.style;
+        document.querySelectorAll('#cardStyleGroup .toggle-btn').forEach(x => x.classList.toggle('active', x === b));
+        renderShareCard();
+      });
+      document.getElementById('cardFmtGroup').addEventListener('click', e => {
+        const b = e.target.closest('[data-fmt]'); if (!b) return;
+        cardFmt = b.dataset.fmt;
+        document.querySelectorAll('#cardFmtGroup .toggle-btn').forEach(x => x.classList.toggle('active', x === b));
+        renderShareCard();
+      });
+      renderShareCard();
+
+      // --- SLIDE 09: 7 Temas + Modo Claro ---
+      const TEMAS = [
+        { id: 'verde', nome: 'Verde (Padrão)', bg: '#0c0c0e', surf: '#19191d', border: '#323238', text: '#f2f2f5', dim: '#8c8c95', acc: '#2e6def', ink: '#ffffff', acc2: '#34d399', soft: '#173327' },
+        { id: 'azul', nome: 'Azul', bg: '#0a1120', surf: '#111b2f', border: '#263557', text: '#ebf1ff', dim: '#8d9dc2', acc: '#2e6def', ink: '#ffffff', acc2: '#5cb8ff', soft: '#0f2843' },
+        { id: 'roxo', nome: 'Roxo', bg: '#110d1c', surf: '#1a1529', border: '#352a50', text: '#f2eeff', dim: '#9d93ba', acc: '#8654f2', ink: '#ffffff', acc2: '#c4a3ff', soft: '#2a1f47' },
+        { id: 'brasa', nome: 'Brasa', bg: '#140e0a', surf: '#1f1712', border: '#3f2d21', text: '#fff4ec', dim: '#b39883', acc: '#f97316', ink: '#1f0d03', acc2: '#ffb27a', soft: '#3a2415' },
+        { id: 'vermelho', nome: 'Vermelho', bg: '#140a0b', surf: '#1f1214', border: '#432428', text: '#fff0f1', dim: '#b8949a', acc: '#da3535', ink: '#ffffff', acc2: '#ffa3a3', soft: '#3d1a1d' },
+        { id: 'rosa', nome: 'Rosa', bg: '#140b12', surf: '#1f121c', border: '#432638', text: '#fff0fa', dim: '#b896ad', acc: '#d5307c', ink: '#ffffff', acc2: '#ffa3d6', soft: '#3d1a32' },
+        { id: 'esmeralda', nome: 'Esmeralda', bg: '#08130e', surf: '#0f1d16', border: '#22392d', text: '#ecfff4', dim: '#8fb3a0', acc: '#06855f', ink: '#ffffff', acc2: '#6ee7b7', soft: '#123326' },
+        { id: 'claro', nome: 'Modo Claro', bg: '#f2f4f8', surf: '#ffffff', border: '#cbd3e3', text: '#111827', dim: '#4f5d75', acc: '#1d5fd6', ink: '#ffffff', acc2: '#1552b8', soft: '#dfeafc' }
+      ];
+      const swHost = document.getElementById('themeSwatches');
+      const demoBox = document.getElementById('miniAppDemo');
+      function applyDemoTheme(t) {
+        demoBox.style.setProperty('--demo-bg', t.bg);
+        demoBox.style.setProperty('--demo-surface', t.surf);
+        demoBox.style.setProperty('--demo-border', t.border);
+        demoBox.style.setProperty('--demo-text', t.text);
+        demoBox.style.setProperty('--demo-dim', t.dim);
+        demoBox.style.setProperty('--demo-accent', t.acc);
+        demoBox.style.setProperty('--demo-accent-ink', t.ink);
+        demoBox.style.setProperty('--demo-accent2', t.acc2);
+        demoBox.style.setProperty('--demo-soft', t.soft);
+        document.getElementById('demoThemeName').textContent = t.nome.toUpperCase();
+        document.getElementById('demoFerrinhoBox').innerHTML = ferrinhoSVG('animado', 54);
+        swHost.querySelectorAll('.swatch-btn').forEach(b => b.classList.toggle('active', b.dataset.tid === t.id));
+      }
+      TEMAS.forEach(t => {
+        const b = document.createElement('button');
+        b.className = 'swatch-btn'; b.dataset.tid = t.id;
+        b.innerHTML = `<span class="swatch-dot" style="background:linear-gradient(135deg,${t.acc},${t.acc2});"></span><span>${t.nome}</span>`;
+        b.addEventListener('click', () => applyDemoTheme(t));
+        swHost.appendChild(b);
+      });
+      applyDemoTheme(TEMAS[0]);
+
+      // --- SLIDE 10: Humores do Ferrinho ---
+      const MOODS = [
+        { id: 'animado', label: 'Animado', frase: '"Bora? Seu treino tá pronto. Uma série de cada vez!"' },
+        { id: 'comemorando', label: 'Comemorando', frase: '"Recorde batido! Meta da semana fechada com consistência!"' },
+        { id: 'acenando', label: 'Acenando', frase: '"Oi! Bem-vindo ao Base de Treino. Vamos pegar ferro?"' },
+        { id: 'saudade', label: 'Saudade', frase: '"Sentimos sua falta! Que tal treinar hoje? Seu treino está pronto."' },
+        { id: 'esperando', label: 'Esperando', frase: '"Seu treino está pronto: um passo de cada vez, sem pressa."' },
+        { id: 'cochilando', label: 'Cochilando', frase: '"Zzz... Recomeçar leve já vale muito. Me acorda quando voltar!"' }
+      ];
+      const moodGrid = document.getElementById('moodBtnGrid');
+      function setMood(m) {
+        document.getElementById('moodFerrinhoStage').innerHTML = ferrinhoSVG(m.id, 72);
+        document.getElementById('moodLabel').textContent = m.label.toUpperCase();
+        document.getElementById('moodPhrase').textContent = m.frase;
+        moodGrid.querySelectorAll('.mood-btn').forEach(b => b.classList.toggle('active', b.dataset.mid === m.id));
+      }
+      MOODS.forEach(m => {
+        const b = document.createElement('button');
+        b.className = 'mood-btn'; b.dataset.mid = m.id; b.textContent = m.label;
+        b.addEventListener('click', () => setMood(m));
+        moodGrid.appendChild(b);
+      });
+      setMood(MOODS[0]);
+
+      /* ====================================================================
+         6. CANVAS ANIMADO (CAPA & EPÍLOGO — ANÉIS DE ANILHA EM ÓRBITA)
+         ==================================================================== */
+      function initOrbitCanvas(id, centerRatioX) {
+        const canvas = document.getElementById(id);
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        let w = 0, h = 0;
+        const pts = Array.from({ length: 42 }, (_, i) => ({
+          r: 70 + (i % 6) * 52,
+          a: Math.random() * Math.PI * 2,
+          sp: (0.002 + Math.random() * 0.004) * (i % 2 ? 1 : -1),
+          sz: 1.5 + Math.random() * 2.4
+        }));
+        function resize() {
+          w = canvas.width = canvas.offsetWidth || window.innerWidth;
+          h = canvas.height = canvas.offsetHeight || window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+        function draw() {
+          ctx.clearRect(0, 0, w, h);
+          const cx = w * centerRatioX, cy = h * 0.5;
+          [90, 145, 205, 270, 340].forEach((r, idx) => {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.strokeStyle = idx % 2 === 0 ? 'rgba(46,109,239,0.16)' : 'rgba(52,211,153,0.12)';
+            ctx.lineWidth = idx === 2 ? 2.5 : 1;
+            ctx.stroke();
+          });
+          pts.forEach((p, idx) => {
+            p.a += p.sp;
+            const px = cx + Math.cos(p.a) * p.r;
+            const py = cy + Math.sin(p.a) * p.r;
+            ctx.beginPath();
+            ctx.arc(px, py, p.sz, 0, Math.PI * 2);
+            ctx.fillStyle = idx % 3 === 0 ? 'rgba(52,211,153,0.75)' : 'rgba(92,184,255,0.65)';
+            ctx.fill();
+          });
+          requestAnimationFrame(draw);
+        }
+        draw();
+      }
+      initOrbitCanvas('canvasHero', 0.74);
+      initOrbitCanvas('canvasEpilogue', 0.5);
+
+      /* ====================================================================
+         7. INICIALIZAÇÃO POR HASH (#slide=N)
+         ==================================================================== */
+      function initFromHash() {
+        const m = location.hash.match(/slide=(\d+)/);
+        const idx = m ? Math.max(0, Math.min(total - 1, Number(m[1]) - 1)) : 0;
+        goTo(idx, { force: true, silentBanner: true, skipHash: !m });
+      }
+      window.addEventListener('hashchange', initFromHash);
+      initFromHash();
+    })();
+  </script>
+</body>
+</html>
