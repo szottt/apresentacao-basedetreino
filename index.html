@@ -603,7 +603,7 @@
     }
 
     /* ========================================================================
-       SLIDE 09 · 7 TEMAS + CLARO (SLIDE CLARO)
+       SLIDE 09 · 7 CORES × ESCURO/CLARO (SLIDE CLARO)
        ======================================================================== */
     .theme-swatches { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
     .swatch-btn {
@@ -629,7 +629,7 @@
     }
 
     /* ========================================================================
-       SLIDE 10 · FERRINHO & FERRINHO IA
+       SLIDE 10 · FERRINHO ACOMPANHANTE & COMUNICAÇÕES
        ======================================================================== */
     .mood-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .mood-btn {
@@ -656,7 +656,7 @@
     .kpi-note { font-size: 12px; color: var(--ink-secondary); margin-top: 4px; line-height: 1.4; }
 
     /* ========================================================================
-       SLIDE 12 · PLANOS BARRA / ANILHA / ANILHÃO
+       SLIDE 12 · PLANOS BARRA / ANILHA & PORTAL DO PERSONAL
        ======================================================================== */
     .plan-card {
       padding: 16px; border-radius: 12px;
@@ -998,8 +998,9 @@
             <div class="raw-ficha" id="rawFichaBox"></div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <span class="badge">Link curto de convite</span>
-              <span class="badge mint">Validade do treino</span>
+              <span class="badge mint">Modelos reutilizáveis</span>
               <span class="badge purple">Treinos anteriores</span>
+              <span class="badge warn">Aviso de ficha trocada</span>
             </div>
           </div>
 
@@ -1011,7 +1012,7 @@
             <div class="parsed-list" id="parsedFichaList"></div>
             <div class="insight-card" style="margin-top:auto;">
               <div class="insight-stat">Ganho real para o Personal</div>
-              <div class="insight-text">A lista de alunos se atualiza sozinha, mostra quem falta aceitar o convite, a validade da ficha, evolução de carga e relato de desconforto após o treino.</div>
+              <div class="insight-text">A lista de alunos se atualiza sozinha, mostra quem falta aceitar o convite, agenda semanal, fichas anteriores como base, aviso de ficha trocada, evolução de carga e relato de desconforto.</div>
             </div>
           </div>
         </div>
@@ -1070,14 +1071,14 @@
 
           <div style="display:flex;flex-direction:column;gap:12px;">
             <div class="insight-card mint">
-              <div class="insight-stat">Memória de carga automática</div>
-              <div class="insight-title">Nunca mais "quanto eu peguei semana passada?"</div>
-              <div class="insight-text">Cada série já nasce mostrando o último registro. Em fichas do personal, as repetições da meta ficam visíveis no cabeçalho com marca discreta se fugir do alvo.</div>
+              <div class="insight-stat">Última carga entre fichas (offline)</div>
+              <div class="insight-title">Trocou de ficha? A carga já vem preenchida</div>
+              <div class="insight-text">Cada série busca o último registro daquele exercício em <strong>qualquer ficha anterior</strong>, mesmo sem internet — e permite <strong>juntar exercícios iguais (2 → 1)</strong> para não quebrar o histórico.</div>
             </div>
             <div class="insight-card">
-              <div class="insight-stat">Escolha a ordem livremente</div>
-              <div class="insight-title">Aparelho ocupado? Sem problema.</div>
-              <div class="insight-text">Na página <strong>Treinos</strong>, o aluno escolhe qual treino fazer em qualquer ordem, vê quantos dias faltam e acessa vídeos curados direto no exercício.</div>
+              <div class="insight-stat">Ordem livre &amp; Treinos anteriores</div>
+              <div class="insight-title">Treine na ordem que quiser e volte semanas</div>
+              <div class="insight-text">Na página <strong>Treinos</strong>, o aluno escolhe qual fazer no dia, revê ou reativa treinos anteriores (arquivar não apaga nada) e pode voltar à semana passada para anotar o que faltou.</div>
             </div>
             <div class="insight-card purple">
               <div class="insight-stat">Retorno direto ao Personal</div>
@@ -1168,9 +1169,9 @@
 
           <div style="display:flex;flex-direction:column;gap:12px;">
             <div class="insight-card mint">
-              <div class="insight-stat">Sua maior evolução</div>
-              <div class="insight-title">Destaque automático + card de story</div>
-              <p class="insight-text">O app identifica o exercício com maior evolução real e gera um cartão pronto para compartilhar — transformando consistência em orgulho visível.</p>
+              <div class="insight-stat">Sua maior evolução · Todas as fichas</div>
+              <div class="insight-title">Histórico contínuo + card de story</div>
+              <p class="insight-text">Compara contra todas as fichas por data (unindo exercícios renomeados e filtrando erro de digitação) e gera um cartão pronto para compartilhar.</p>
             </div>
             <div class="insight-card purple">
               <div class="insight-stat">Minha Retrospectiva · Wrapped</div>
@@ -1280,7 +1281,7 @@
                 <span>3º Participante</span><span>75% meta</span>
               </div>
             </div>
-            <p class="insight-text">Ranking só aparece com <strong>mínimo de 5 pessoas</strong>, mede <strong>% de consistência</strong> (nunca peso/calorias) e "Aparecer nas artes" vem <strong>desligado por padrão</strong>.</p>
+            <p class="insight-text">Histórico das semanas anteriores, arte do ranking pronta para Story com nomes mascarados no banco, mínimo de <strong>5 pessoas</strong>, <strong>% de consistência</strong> e "Aparecer nas artes" <strong>desligado por padrão</strong>.</p>
           </div>
         </div>
       </div>
@@ -1343,25 +1344,31 @@
       </div>
     </section>
 
-    <!-- SLIDE 09 · 7 TEMAS + MODO CLARO (SLIDE CLARO INTERATIVO) -->
+    <!-- SLIDE 09 · 7 CORES × ESCURO E CLARO (SLIDE CLARO INTERATIVO) -->
     <section class="slide slide-light" data-slide="9" data-act="ATO III" data-act-name="EVOLUÇÃO, COMUNIDADE E IDENTIDADE"
              data-accent="#1d5fd6" data-accent2="#0f766e" data-glow="rgba(29,95,214,0.16)"
-             data-title="7 Temas + Modo Claro" data-transition="shutter">
+             data-title="7 Cores · Escuro e Claro" data-transition="shutter">
       <div class="slide-inner">
         <div class="slide-header" data-stagger="1">
           <div class="slide-header-copy">
-            <div class="eyebrow">08 · Personalização Real</div>
-            <h2 class="slide-title">Sete temas escuros + modo <em>Claro</em>. O Ferrinho acompanha.</h2>
-            <p class="slide-subtitle">Clique em qualquer tema real do Base de Treino abaixo para testar ao vivo como a interface e o mascote mudam mantendo contraste AA.</p>
+            <div class="eyebrow">08 · Personalização Real · 14 Combinações</div>
+            <h2 class="slide-title">Modo <em>Claro</em> ou Escuro em todas as 7 cores.</h2>
+            <p class="slide-subtitle">Aparência separada da cor no app e no portal do personal: alterne Escuro / Claro e clique nas 7 cores abaixo para testar ao vivo com o Ferrinho.</p>
           </div>
         </div>
 
         <div class="split-60-40" data-stagger="2">
           <div class="panel" style="display:flex;flex-direction:column;gap:14px;">
-            <div class="panel-title" style="color:#475569;">Escolha o tema do aluno (7 temas escuros + modo Claro)</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+              <div class="panel-title" style="color:#475569;">1. Aparência · 2. Cor (app e portal)</div>
+              <div class="toggle-group" id="themeModeGroup">
+                <button class="toggle-btn active" data-mode="escuro" style="color:#1e293b;border-color:#cbd5e1;">🌙 Escuro</button>
+                <button class="toggle-btn" data-mode="claro" style="color:#1e293b;border-color:#cbd5e1;">☀️ Claro</button>
+              </div>
+            </div>
             <div class="theme-swatches" id="themeSwatches"></div>
             <p style="font-size:13px;line-height:1.55;color:#475569;margin-top:auto;">
-              <strong>Por que isso importa:</strong> o app acompanha o gosto de cada aluno — do escuro calmo para treinar à noite ao modo claro para ambientes muito iluminados — sem perder a assinatura visual do Base de Treino.
+              <strong>Por que isso importa:</strong> cada aluno e personal combina a cor que gosta com modo escuro (treino à noite) ou claro (academia iluminada), mantendo contraste AA e a identidade do Base de Treino.
             </p>
           </div>
 
@@ -1417,20 +1424,20 @@
 
           <div class="panel" style="display:flex;flex-direction:column;gap:10px;">
             <div class="panel-header" style="margin-bottom:0;">
-              <span class="panel-title">Comunicações "Ferro e Anilha"</span>
+              <span class="panel-title">Ferrinho Acompanhante &amp; Comunicações</span>
               <span class="badge mint">Novo · v0.1.10</span>
             </div>
             <div class="insight-card mint">
-              <div class="insight-stat">Popups de Novidades Navegáveis</div>
-              <div class="insight-text">Boas-vindas e lançamentos com navegação passo a passo (avançar e voltar), destaque visual e botão direto para experimentar o recurso.</div>
+              <div class="insight-stat">Novidades em Story + Guias com Progresso</div>
+              <div class="insight-text">Popup "Ferro e Anilha" estilo Story (um destaque por tela, voltar e atalho direto) + guias de aluno e personal filtráveis com barra de progresso.</div>
             </div>
             <div class="insight-card">
-              <div class="insight-stat">Guias &amp; Passo a Passo com Progresso</div>
-              <div class="insight-text">Central de ajuda filtrável para aluno e personal, com barra de progresso e orientações curtas — sem manual longo nem jargão técnico.</div>
+              <div class="insight-stat">Ferrinho Acompanhante (em evolução)</div>
+              <div class="insight-text">Visão <strong>"Minha semana"</strong> e ajuda contextual com os <strong>vídeos dos exercícios da própria semana do aluno</strong> — foco em clareza e constância no dia a dia.</div>
             </div>
             <div class="insight-card warn">
-              <div class="insight-stat">Foco Humano · Sem Gerador de Treino</div>
-              <div class="insight-text">O treino respeita o personal e o próprio aluno. O Ferrinho celebra consistência, nunca substitui o profissional de Educação Física e segue a <strong>Política v10</strong>.</div>
+              <div class="insight-stat">Posicionamento Ético · Política v10</div>
+              <div class="insight-text">Sem gerador de treino por IA: a prescrição respeita o personal e o aluno. O Ferrinho acompanha e celebra consistência, nunca substitui o profissional de Educação Física.</div>
             </div>
           </div>
         </div>
@@ -1457,12 +1464,12 @@
             <div class="kpi-note">HTML, CSS e JS puros. Carrega instantâneo, manutenção simples e zero dívida de build.</div>
           </div>
           <div class="kpi-tile">
-            <div class="kpi-big" data-count-to="1296" data-suffix="">1.296</div>
+            <div class="kpi-big" data-count-to="1351" data-suffix="">1.351</div>
             <div class="kpi-sub">Asserções de segurança no banco</div>
-            <div class="kpi-note">Controle de acesso por linha (RLS) e funções revisadas, validados automaticamente antes de cada publicação.</div>
+            <div class="kpi-note">62 suítes pgTAP validando acesso por linha (RLS), isolamento e restauração segura antes de cada publicação.</div>
           </div>
           <div class="kpi-tile">
-            <div class="kpi-big" data-count-to="94" data-suffix="">94</div>
+            <div class="kpi-big" data-count-to="102" data-suffix="">102</div>
             <div class="kpi-sub">Testes automatizados de tela</div>
             <div class="kpi-note">Portão de homologação confere fluxos, segurança, desempenho e backup cifrado antes de subir.</div>
           </div>
@@ -1654,8 +1661,7 @@
       function ferrinhoTierSVG(nivel, size = 48) {
         const fundo = {
           barra: '',
-          anilha: '<circle cx="32" cy="32" r="34" fill="none" stroke="var(--accent2)" stroke-width="3" opacity=".7"/>',
-          anilhao: '<circle cx="32" cy="32" r="35.5" fill="var(--accent2)" opacity=".18"/><circle cx="32" cy="32" r="34" fill="none" stroke="var(--accent2)" stroke-width="3.5" opacity=".85"/><path d="M4 -3l2.2 5L11 4.2 6.2 6.4 4 11.4 1.8 6.4 -3 4.2 1.8 2z" fill="var(--accent2)"/>'
+          anilha: '<circle cx="32" cy="32" r="34" fill="none" stroke="var(--accent2)" stroke-width="3" opacity=".7"/>'
         }[nivel] || '';
         const vb = nivel === 'barra' ? '0 0 64 64' : '-5 -5 74 74';
         return `<svg viewBox="${vb}" width="${size}" height="${size}" role="img" aria-label="Ferrinho ${nivel}">${fundo}
@@ -1683,9 +1689,9 @@
         '<span class="notes-tag" style="background:rgba(46,109,239,.2);color:#93c5fd;">Retenção</span><br>Passe o mouse nos pontos do gráfico e alterne os exercícios. Para o personal: isso prova resultado na renovação. Para investidores: evolução visível reduz churn.',
         '<span class="notes-tag" style="background:rgba(249,115,22,.2);color:#ffb27a;">Diferencial de Produto</span><br>Destaque o cuidado ético: folga automática sem culpa, ranking só com 5+ pessoas medindo consistência (nunca peso/calorias) e privacidade ligada por padrão nas artes.',
         '<span class="notes-tag" style="background:rgba(134,84,242,.22);color:#c4a3ff;">Crescimento Orgânico</span><br>Alterne Placar / Ficha / Pôster e Feed / Story. Para investidores: cada compartilhamento com @basedetreinoapp cria aquisição orgânica recorrente com CAC zero.',
-        '<span class="notes-tag" style="background:rgba(29,95,214,.2);color:#93c5fd;">Identidade Visual</span><br>Clique nos 7 temas escuros e no modo Claro. Mostre que o Ferrinho e toda a interface se adaptam preservando contraste e identidade.',
-        '<span class="notes-tag" style="background:rgba(213,48,124,.22);color:#ffa3d6;">Carisma &amp; Experiência</span><br>Clique nos humores do Ferrinho. Destaque a nova camada de comunicações "Ferro e Anilha" (popups navegáveis, guias com filtro e progresso) e o posicionamento ético: o Ferrinho acompanha e celebra consistência, sem substituir o profissional de Educação Física.',
-        '<span class="notes-tag" style="background:rgba(52,211,153,.2);color:#34d399;">Foco Investidor / Parceiro</span><br>Estes indicadores são reais do projeto: zero framework pesado, 1.296 asserções de segurança no banco, 94 testes automatizados de tela, Política v10 e LGPD nativa. Mostra disciplina de engenharia rara em fase piloto.',
+        '<span class="notes-tag" style="background:rgba(29,95,214,.2);color:#93c5fd;">Identidade Visual</span><br>Alterne entre Escuro e Claro e clique nas 7 cores (14 combinações reais no app e no portal). Mostre que o Ferrinho e toda a interface se adaptam preservando contraste AA.',
+        '<span class="notes-tag" style="background:rgba(213,48,124,.22);color:#ffa3d6;">Carisma &amp; Experiência</span><br>Clique nos humores do Ferrinho. Destaque as novidades em formato Story, os guias com progresso, o Ferrinho Acompanhante (Minha semana + vídeos da semana) e o posicionamento ético sem gerador de treino por IA.',
+        '<span class="notes-tag" style="background:rgba(52,211,153,.2);color:#34d399;">Foco Investidor / Parceiro</span><br>Estes indicadores são reais do projeto: zero framework pesado, 1.351 asserções de segurança no banco (62 suítes pgTAP), 102 testes automatizados de tela, Política v10 e LGPD nativa.',
         '<span class="notes-tag" style="background:rgba(46,109,239,.2);color:#93c5fd;">Modelo de Negócio</span><br>Explique o motor B2B2C: o personal adota para ganhar tempo e retenção e traz sua base de alunos. O plano gratuito (Barra) é completo para treinar; o Base Plus (Anilha) já está estruturado para ativar pós-piloto via Google Play.',
         '<span class="notes-tag" style="background:rgba(52,211,153,.2);color:#34d399;">Fechamento</span><br>Convide o personal para entrar no próximo grupo do piloto ou o parceiro para aprofundar o roadmap e próximos passos.'
       ];
@@ -2138,41 +2144,54 @@
       });
       renderShareCard();
 
-      // --- SLIDE 09: 7 Temas + Modo Claro ---
+      // --- SLIDE 09: 7 Cores × Escuro ou Claro (14 combinações reais) ---
       const TEMAS = [
-        { id: 'verde', nome: 'Verde (Padrão)', bg: '#0c0c0e', surf: '#19191d', border: '#323238', text: '#f2f2f5', dim: '#8c8c95', acc: '#2e6def', ink: '#ffffff', acc2: '#34d399', soft: '#173327' },
-        { id: 'azul', nome: 'Azul', bg: '#0a1120', surf: '#111b2f', border: '#263557', text: '#ebf1ff', dim: '#8d9dc2', acc: '#2e6def', ink: '#ffffff', acc2: '#5cb8ff', soft: '#0f2843' },
-        { id: 'roxo', nome: 'Roxo', bg: '#110d1c', surf: '#1a1529', border: '#352a50', text: '#f2eeff', dim: '#9d93ba', acc: '#8654f2', ink: '#ffffff', acc2: '#c4a3ff', soft: '#2a1f47' },
-        { id: 'brasa', nome: 'Brasa', bg: '#140e0a', surf: '#1f1712', border: '#3f2d21', text: '#fff4ec', dim: '#b39883', acc: '#f97316', ink: '#1f0d03', acc2: '#ffb27a', soft: '#3a2415' },
-        { id: 'vermelho', nome: 'Vermelho', bg: '#140a0b', surf: '#1f1214', border: '#432428', text: '#fff0f1', dim: '#b8949a', acc: '#da3535', ink: '#ffffff', acc2: '#ffa3a3', soft: '#3d1a1d' },
-        { id: 'rosa', nome: 'Rosa', bg: '#140b12', surf: '#1f121c', border: '#432638', text: '#fff0fa', dim: '#b896ad', acc: '#d5307c', ink: '#ffffff', acc2: '#ffa3d6', soft: '#3d1a32' },
-        { id: 'esmeralda', nome: 'Esmeralda', bg: '#08130e', surf: '#0f1d16', border: '#22392d', text: '#ecfff4', dim: '#8fb3a0', acc: '#06855f', ink: '#ffffff', acc2: '#6ee7b7', soft: '#123326' },
-        { id: 'claro', nome: 'Modo Claro', bg: '#f2f4f8', surf: '#ffffff', border: '#cbd3e3', text: '#111827', dim: '#4f5d75', acc: '#1d5fd6', ink: '#ffffff', acc2: '#1552b8', soft: '#dfeafc' }
+        { id: 'verde', nome: 'Verde (Padrão)', bg: '#0c0c0e', surf: '#19191d', border: '#323238', text: '#f2f2f5', dim: '#8c8c95', acc: '#2e6def', ink: '#ffffff', acc2: '#34d399', soft: '#173327', lbg: '#f2f5f3', lsurf: '#ffffff', lborder: '#cbd8d1', lacc: '#1d5fd6', lacc2: '#0f766e', lsoft: '#def5ec' },
+        { id: 'azul', nome: 'Azul', bg: '#0a1120', surf: '#111b2f', border: '#263557', text: '#ebf1ff', dim: '#8d9dc2', acc: '#2e6def', ink: '#ffffff', acc2: '#5cb8ff', soft: '#0f2843', lbg: '#f2f4f8', lsurf: '#ffffff', lborder: '#cbd3e3', lacc: '#1d5fd6', lacc2: '#1552b8', lsoft: '#dfeafc' },
+        { id: 'roxo', nome: 'Roxo', bg: '#110d1c', surf: '#1a1529', border: '#352a50', text: '#f2eeff', dim: '#9d93ba', acc: '#8654f2', ink: '#ffffff', acc2: '#c4a3ff', soft: '#2a1f47', lbg: '#f6f3fc', lsurf: '#ffffff', lborder: '#d8cef0', lacc: '#6d39dc', lacc2: '#5b28c4', lsoft: '#ece4ff' },
+        { id: 'brasa', nome: 'Brasa', bg: '#140e0a', surf: '#1f1712', border: '#3f2d21', text: '#fff4ec', dim: '#b39883', acc: '#f97316', ink: '#1f0d03', acc2: '#ffb27a', soft: '#3a2415', lbg: '#fbf5f0', lsurf: '#ffffff', lborder: '#ead5c5', lacc: '#c95008', lacc2: '#9a3b06', lsoft: '#fde8d7' },
+        { id: 'vermelho', nome: 'Vermelho', bg: '#140a0b', surf: '#1f1214', border: '#432428', text: '#fff0f1', dim: '#b8949a', acc: '#da3535', ink: '#ffffff', acc2: '#ffa3a3', soft: '#3d1a1d', lbg: '#fbf2f3', lsurf: '#ffffff', lborder: '#e8cbd0', lacc: '#be2323', lacc2: '#991b1b', lsoft: '#fde2e4' },
+        { id: 'rosa', nome: 'Rosa', bg: '#140b12', surf: '#1f121c', border: '#432638', text: '#fff0fa', dim: '#b896ad', acc: '#d5307c', ink: '#ffffff', acc2: '#ffa3d6', soft: '#3d1a32', lbg: '#fbf2f8', lsurf: '#ffffff', lborder: '#e8cce0', lacc: '#b82166', lacc2: '#941850', lsoft: '#fce2f2' },
+        { id: 'esmeralda', nome: 'Esmeralda', bg: '#08130e', surf: '#0f1d16', border: '#22392d', text: '#ecfff4', dim: '#8fb3a0', acc: '#06855f', ink: '#ffffff', acc2: '#6ee7b7', soft: '#123326', lbg: '#f0f8f4', lsurf: '#ffffff', lborder: '#c4dfd2', lacc: '#056e4e', lacc2: '#04553c', lsoft: '#d9f4e8' }
       ];
       const swHost = document.getElementById('themeSwatches');
       const demoBox = document.getElementById('miniAppDemo');
-      function applyDemoTheme(t) {
-        demoBox.style.setProperty('--demo-bg', t.bg);
-        demoBox.style.setProperty('--demo-surface', t.surf);
-        demoBox.style.setProperty('--demo-border', t.border);
-        demoBox.style.setProperty('--demo-text', t.text);
-        demoBox.style.setProperty('--demo-dim', t.dim);
-        demoBox.style.setProperty('--demo-accent', t.acc);
-        demoBox.style.setProperty('--demo-accent-ink', t.ink);
-        demoBox.style.setProperty('--demo-accent2', t.acc2);
-        demoBox.style.setProperty('--demo-soft', t.soft);
-        document.getElementById('demoThemeName').textContent = t.nome.toUpperCase();
+      let demoTheme = TEMAS[0];
+      let demoMode = 'escuro';
+      function applyDemoTheme(t = demoTheme, mode = demoMode) {
+        demoTheme = t;
+        demoMode = mode;
+        const claro = mode === 'claro';
+        demoBox.style.setProperty('--demo-bg', claro ? t.lbg : t.bg);
+        demoBox.style.setProperty('--demo-surface', claro ? t.lsurf : t.surf);
+        demoBox.style.setProperty('--demo-border', claro ? t.lborder : t.border);
+        demoBox.style.setProperty('--demo-text', claro ? '#111827' : t.text);
+        demoBox.style.setProperty('--demo-dim', claro ? '#4f5d75' : t.dim);
+        demoBox.style.setProperty('--demo-accent', claro ? t.lacc : t.acc);
+        demoBox.style.setProperty('--demo-accent-ink', claro ? '#ffffff' : t.ink);
+        demoBox.style.setProperty('--demo-accent2', claro ? t.lacc2 : t.acc2);
+        demoBox.style.setProperty('--demo-soft', claro ? t.lsoft : t.soft);
+        document.getElementById('demoThemeName').textContent = `${t.nome.toUpperCase()} · ${claro ? 'CLARO' : 'ESCURO'}`;
         document.getElementById('demoFerrinhoBox').innerHTML = ferrinhoSVG('animado', 54);
         swHost.querySelectorAll('.swatch-btn').forEach(b => b.classList.toggle('active', b.dataset.tid === t.id));
+        document.querySelectorAll('#themeModeGroup .toggle-btn').forEach(b => {
+          const on = b.dataset.mode === mode;
+          b.classList.toggle('active', on);
+          b.style.color = on ? '#ffffff' : '#1e293b';
+        });
       }
       TEMAS.forEach(t => {
         const b = document.createElement('button');
         b.className = 'swatch-btn'; b.dataset.tid = t.id;
         b.innerHTML = `<span class="swatch-dot" style="background:linear-gradient(135deg,${t.acc},${t.acc2});"></span><span>${t.nome}</span>`;
-        b.addEventListener('click', () => applyDemoTheme(t));
+        b.addEventListener('click', () => applyDemoTheme(t, demoMode));
         swHost.appendChild(b);
       });
-      applyDemoTheme(TEMAS[0]);
+      document.getElementById('themeModeGroup').addEventListener('click', e => {
+        const b = e.target.closest('[data-mode]'); if (!b) return;
+        applyDemoTheme(demoTheme, b.dataset.mode);
+      });
+      applyDemoTheme(TEMAS[0], 'escuro');
 
       // --- SLIDE 10: Humores do Ferrinho ---
       const MOODS = [
